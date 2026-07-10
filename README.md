@@ -1,133 +1,162 @@
 # TradeSim
 
-Simulateur de marché économique artificiel. Génère en temps réel des transactions, événements et métriques dans un cycle fournisseur → entreprise → client.
+**An artificial market simulator — a personal tech sandbox for plugging in and experimenting with real-world tooling.**
 
-## Démarrage rapide — Docker (recommandé)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-51%20passing-brightgreen)
 
-> Instructions vérifiées le **09/07/2026** (Docker 26.x, image `python:3.12-slim`, PostgreSQL 16).
+TradeSim simulates an artificial economic market: suppliers restock, companies buy from suppliers (B2B), an abstract customer market consumes goods (B2C), and random events (inflation, embargoes, shortages) shake prices and stocks — all in real time, tick by tick.
 
-Seul prérequis : Docker (avec le plugin Compose).
+The simulation itself is deliberately simple. The point of the project is everything **around** it: clean modular architecture, real persistence, structured logging, metrics, containerization — a living data generator I use as a sandbox to learn and plug in production-grade tools (Prometheus, Grafana, and more to come).
+
+![Dashboard](docs/img/dashboard.png)
+
+## Features
+
+- **Tick-based engine** — asyncio loop, one tick every 3 s (configurable), deterministic 8-step cycle
+- **Market actors** — category-specialized suppliers, budget-constrained companies (with bankruptcy), an abstract consumer market
+- **7 event types** — product/category inflation, stock drops, embargoes, unavailability; each independently toggleable with its own per-tick probability
+- **Dynamic entities** — new companies, suppliers and products can spawn mid-run (probabilistic, capped)
+- **Simulation runs** — every start creates a run; stop resets entities to seed state while **preserving full history** per `run_id`
+- **Live web dashboard** — status, stats, human-readable business journal (3 s polling), start/pause/resume/stop controls
+- **Hot-reload config** — every parameter tunable at runtime from the UI or `PUT /api/config`, no restart needed
+- **Structured JSON logs** — separate `tech` and `business` loggers (structlog), aggregation-ready
+- **Prometheus metrics** — `GET /metrics`: ticks, B2B/B2C transactions, events, bankruptcies, active entities
+- **51 automated tests** — business rules, engine lifecycle, events, API routes
+
+## Quick start
+
+> Instructions verified on **2026-07-10** (Docker 26.x, `python:3.12-slim`, PostgreSQL 16).
+> Only requirement: Docker with the Compose plugin.
 
 ```bash
+git clone https://github.com/haldaaa/TradeSim_V3.git
+cd TradeSim_V3
 docker compose up --build
 ```
 
-C'est tout. La commande construit l'image, démarre PostgreSQL, applique les migrations Alembic, remplit la base au premier lancement (seed) et démarre le serveur.
+That single command builds the image, starts PostgreSQL, applies the Alembic migrations, seeds the database on first launch (3 categories, 12 products, 5 suppliers, 8 companies) and starts the server.
 
-- UI : http://localhost:8000
-- API interactive : http://localhost:8000/docs
-- Arrêter : `Ctrl+C` (ou `docker compose down` ; ajouter `-v` pour supprimer aussi les données)
-
-Les données PostgreSQL persistent entre deux lancements dans le volume `tradesim_pgdata`.
-
-## Installation manuelle (développement)
-
-> Instructions vérifiées le **09/07/2026** (Python 3.12, PostgreSQL 16).
-
-Prérequis : Python 3.11+ et PostgreSQL en cours d'exécution localement.
-
-```bash
-# 1. Créer un environnement virtuel
-python -m venv .venv
-source .venv/bin/activate      # Linux / macOS
-.venv\Scripts\activate         # Windows
-
-# 2. Installer les dépendances
-pip install -r requirements.txt
-
-# 3. Créer la base de données PostgreSQL
-psql -U postgres -c "CREATE DATABASE tradesim;"
-
-# 4. Configurer les variables d'environnement
-cp .env.example .env
-# Éditer .env — au minimum, renseigner DATABASE_URL
-```
-
-## Démarrage
-
-```bash
-# Appliquer les migrations
-alembic upgrade head
-
-# Lancer l'application
-uvicorn app.main:app --reload
-```
-
-Ouvrir `http://localhost:8000` dans le navigateur.
-
-Au premier démarrage, la base est automatiquement remplie : 3 catégories, 12 produits, 5 fournisseurs, 8 entreprises.
-
-## Utilisation
-
-| Action | Comment |
+| | |
 |---|---|
-| Démarrer la simulation | Clic sur **Start** dans le dashboard |
-| Mettre en pause | Clic sur **Pause** — l'état est conservé |
-| Reprendre | Clic sur **Resume** |
-| Stopper et réinitialiser | Clic sur **Stop** — remet tout à zéro |
-| Modifier les paramètres | Page `/config` — prend effet dès le prochain tick |
+| Dashboard | http://localhost:8000 |
+| Configuration | http://localhost:8000/config |
+| Interactive API docs | http://localhost:8000/docs |
+| Prometheus metrics | http://localhost:8000/metrics |
 
-Le journal métier se met à jour en temps réel (polling toutes les 3 secondes).
+Click **Start** on the dashboard and watch the market live. Stop the stack with `Ctrl+C` or `docker compose down` (add `-v` to also wipe the data — PostgreSQL data persists between launches in the `tradesim_pgdata` volume).
+
+## How a tick works
+
+```
+1. Tick starts
+2. Suppliers restock (+X% of max stock, every active supplier)
+3. Companies decide to buy (probabilistic, budget & stock constraints)  → B2B transactions
+4. Customer market consumes company inventories (random rate)           → B2C transactions
+5. Events may trigger (per-type probability), expired events deactivate
+6. Dynamic entities may spawn (new company / supplier / product)
+7. Tick state persisted
+8. Logs & metrics emitted
+```
+
+Business invariants are enforced and unit-tested: no purchase without budget, no purchase of embargoed/unavailable products, no overselling stock, and the price recorded on a transaction is the price **active at that moment** (inflation included).
 
 ## Configuration
 
-Tous les paramètres sont modifiables sans redémarrage via la page `/config` ou `PUT /api/config`.
+Every parameter is editable at runtime from the `/config` page (or `PUT /api/config`) — purchase probability, consumption rates, restock rate, per-event probabilities, bankruptcy threshold, and more.
 
-| Paramètre | Défaut | Description |
-|---|---|---|
-| `tick_duration_seconds` | `3` | Durée réelle d'un tick |
-| `company_purchase_probability` | `0.6` | Probabilité d'achat par entreprise par tick |
-| `supplier_restock_rate` | `0.3` | Rechargement fournisseurs (% du max par tick) |
-| `event_product_inflation_probability` | `0.10` | Proba. inflation produit par tick (0–1) |
-| `event_category_embargo_probability` | `0.05` | Proba. embargo catégorie par tick (0–1) |
-| `dynamic_entity_creation_enabled` | `true` | Active la création de nouvelles entités |
+![Configuration](docs/img/config.png)
 
-Chaque type d'événement dispose de son propre `enabled` (bool) et `probability` (0–1), configurables indépendamment. Voir `docs/simulation-rules.md` pour la liste complète des paramètres.
+Startup defaults come from `.env` (see [`.env.example`](.env.example) — fully documented). Full parameter reference: [`docs/simulation-rules.md`](docs/simulation-rules.md).
 
 ## API
 
 | Endpoint | Description |
 |---|---|
-| `POST /api/simulation/start` | Démarre |
-| `POST /api/simulation/pause` | Pause |
-| `POST /api/simulation/resume` | Reprend |
-| `POST /api/simulation/stop` | Stop + reset complet |
-| `GET /api/status` | État courant + stats |
-| `GET /api/transactions?limit=50&offset=0` | Historique paginé des transactions |
-| `GET /api/events` | Événements actifs |
-| `GET /api/logs` | Journal métier (UI) |
-| `GET /api/config` | Configuration actuelle |
-| `PUT /api/config` | Modifier la configuration |
-| `GET /metrics` | Métriques Prometheus |
-| `GET /health` | Health check (inclut ping DB) |
+| `POST /api/simulation/start` | Start a new run |
+| `POST /api/simulation/pause` / `resume` | Pause / resume the ticker |
+| `POST /api/simulation/stop` | Close the run, reset entities (history is kept) |
+| `GET /api/status` | Current state + key stats |
+| `GET /api/transactions?limit=50&offset=0` | Paginated transaction history |
+| `GET /api/events` | Events of the current run |
+| `GET /api/logs` | Human-readable business journal |
+| `GET /api/config` / `PUT /api/config` | Read / hot-update parameters |
+| `GET /metrics` | Prometheus-format metrics |
+| `GET /health` | Health check (includes DB ping) |
 
-Documentation interactive : `http://localhost:8000/docs`
+## Observability
+
+The app is built to be observed:
+
+- **Metrics** — `GET /metrics` exposes Prometheus-format counters and gauges, ready to be scraped
+- **Logs** — every technical and business event is a structured JSON line on stdout (`structlog`), e.g.:
+  ```json
+  {"event": "tradesim.journal", "message": "Éden Commerce achète 9x Huile à Atlas Solutions (45.0€)",
+   "run_id": 1, "product_id": 3, "quantity": 9, "unit_price": 5.0, "logger": "business",
+   "level": "info", "timestamp": "2026-07-09T21:33:19.500213Z"}
+  ```
+- **Journal** — business events are also written to a DB table and rendered in the dashboard
+
+Next on the roadmap: a Prometheus + Grafana stack (then VictoriaMetrics) wired into the compose file.
+
+## Architecture
+
+Modular monolith — strict separation of concerns, no business logic in the API routes:
+
+```
+app/
+├── domain/        # Entities & business rules (pure Python, no ORM)
+├── simulation/    # Tick engine, randomizer, state machine, asyncio runner
+├── events/        # Event definitions, effects, probabilistic trigger
+├── persistence/   # SQLModel models, repositories, Alembic migrations, seed
+├── api/           # FastAPI routes (thin — no business logic)
+├── web/           # Jinja2 templates, dashboard & config pages
+├── config/        # Pydantic Settings (.env)
+├── logging/       # Structured JSON logging (structlog) + DB journal
+└── observability/ # Prometheus-format metrics
+```
+
+Details: [`docs/architecture.md`](docs/architecture.md) · Feature inventory & spec compliance: [`docs/features.md`](docs/features.md)
+
+## Local development (without Docker)
+
+<details>
+<summary>Manual setup — Python 3.11+ and a local PostgreSQL required</summary>
+
+```bash
+python -m venv .venv
+source .venv/bin/activate        # Linux / macOS
+.venv\Scripts\activate           # Windows
+
+pip install -r requirements.txt
+
+psql -U postgres -c "CREATE DATABASE tradesim;"
+cp .env.example .env             # then set DATABASE_URL
+
+alembic upgrade head             # apply DB migrations
+uvicorn app.main:app --reload    # start the dev server
+```
+
+</details>
 
 ## Tests
 
 ```bash
-pytest
+pytest                    # 51 tests: rules, engine, events, API
 pytest --cov=app tests/
 ```
 
-## Architecture
+## Roadmap
 
-```
-app/
-├── domain/        # Entités et règles métier (Python pur, sans ORM)
-├── simulation/    # Moteur de tick, randomisation, état, runner asyncio
-├── events/        # Définitions, effets, déclenchement probabiliste
-├── persistence/   # Modèles SQLModel, repositories
-├── api/           # Routes FastAPI (aucune logique métier)
-├── web/           # Templates Jinja2, routes UI
-├── config/        # Pydantic Settings (.env)
-├── logging/       # Logs JSON (structlog) + journal DB lisible
-└── observability/ # Métriques format Prometheus
-```
+- [x] V1 — engine, events, API, dashboard, tests, metrics *(2026-04)*
+- [x] Docker packaging — one-command launch *(2026-07)*
+- [ ] Prometheus + Grafana (metrics visualization)
+- [ ] VictoriaMetrics (long-term metrics storage)
+- Open sandbox — future candidates: Kafka, Kubernetes, MLOps on generated data…
 
-Voir `docs/architecture.md` pour le détail complet.
+## About this project
 
-## Objectifs du projet
-
-TradeSim est à la fois un laboratoire technique et une base extensible pour :
-Docker · Kubernetes · Kafka · Grafana + VictoriaMetrics · MLOps · KDB (séries temporelles)
+TradeSim is my personal learning lab: a small but realistic application whose job is to continuously generate data (transactions, events, logs, metrics), so that any tool from the modern infrastructure ecosystem can be plugged into it and evaluated against something that actually moves. Built with a documentation-first workflow — specs, architecture decisions and simulation rules live in [`docs/`](docs/).

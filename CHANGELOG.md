@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## [1.0.3] — README vitrine + inventaire des fonctionnalités — 2026-07-10
+
+### Added
+- `README.md` réécrit en anglais (vitrine recruteur : features, quick start, API, observabilité, roadmap)
+- `docs/img/` : captures d'écran dashboard et configuration
+- `docs/features.md` : inventaire des fonctionnalités + conformité au cahier des charges (13/13)
+- `CLAUDE.md` : section « Mode formation » (4 règles pédagogiques)
+- `TODO.md` : phases 13 (Prometheus + Grafana) et 14 (VictoriaMetrics) planifiées
+
 ## [1.0.2] — Packaging Docker — 2026-07-09
 
 ### Added

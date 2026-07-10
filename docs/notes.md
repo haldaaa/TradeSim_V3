@@ -1,0 +1,65 @@
+# Notes — Journal de bord
+
+## Phase actuelle
+
+Documentation complète et arbitrages finalisés. Prêt à démarrer l'implémentation Phase 0.
+
+## Arbitrages décidés
+
+- V1 en monolithe modulaire
+- Backend Python + FastAPI
+- PostgreSQL
+- UI V1 simple avec templates serveur Jinja2
+- Journal lisible côté page d'accueil
+- Rafraîchissement UI : polling simple (JS, toutes les 3s)
+- Clients modélisés comme masse abstraite (taux de consommation global)
+- Pas de reprise exacte d'état après arrêt en V1
+- Création dynamique d'entités autorisée tôt, simple et paramétrée
+- Événements V1 limités (7 types, liste fermée)
+- Observabilité par étapes : logs structurés JSON → métriques internes → Prometheus → Grafana
+
+## Points ouverts résolus
+
+| Point | Décision |
+|---|---|
+| ORM | SQLModel (Pydantic + SQLAlchemy) |
+| Stratégie de config | `.env` + Pydantic Settings |
+| Rafraîchissement UI | Polling simple (JS vanilla, interval 3s) |
+| Restock fournisseurs | Automatique à chaque tick (pas de probabilité), X% du stock max par produit |
+| Stop simulation | Reset état des entités (seed), historique DB conservé |
+| Stock fournisseur | Par produit, quantité aléatoire à l'init |
+| Restock par produit | X% de tout (tous les produits de la catégorie rechargés) |
+| Transactions | Une seule table, type B2B ou B2C |
+| Marge entreprise | Aléatoire à la création (5%-40%), fixe ensuite |
+| Migrations DB | Alembic dès le départ |
+| Modèles domaine vs DB | Deux classes distinctes (séparation domaine / persistance) |
+| Prix des produits | Prix individuels par produit définis dans le seed data |
+| Effet des événements d'inflation | Temporaire — durée paramétrable (défaut : 5 ticks) |
+| Thème du marché | Commerce / Distribution (Alimentation, Électronique, Vêtements) |
+| Démarrage de la simulation | Manuel uniquement (bouton Start) |
+| Config modifiable via UI | En mémoire uniquement pour V1 (pas de persistance de la config modifiée) |
+
+## Valeurs de départ retenues
+
+Voir `docs/simulation-rules.md` pour le tableau complet des paramètres.
+Seed data : 3 catégories, 12 produits avec prix individuels, 5 fournisseurs, 8 entreprises.
+
+## Direction long terme
+
+Préparer une architecture compatible avec Docker, Kubernetes, Prometheus, Grafana, VictoriaMetrics, Kafka, MLOps et KDB — sans alourdir la V1.
+
+## Plan d'implémentation
+
+Phases validées (dans l'ordre) :
+
+0. Fondations (structure, config, FastAPI minimal, DB)
+1. Domaine métier (entités, règles, invariants)
+2. Persistance (modèles SQLModel, Alembic, repositories)
+3. Seed data (3 catégories, 12 produits, 5 fournisseurs, 8 entreprises)
+4. Moteur de simulation (state, randomizer, actions, engine, runner)
+5. Événements (définitions, effets temporaires, déclencheur, journalisation)
+6. Logs structurés (structlog JSON, logger métier et technique)
+7. API FastAPI (routes contrôle, consultation, config)
+8. Interface web (Jinja2, polling JS, page principale + config)
+9. Tests (unitaires domaine + moteur + événements, tests API)
+10. Observabilité (métriques internes, endpoint /metrics compatible Prometheus)

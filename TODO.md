@@ -1,0 +1,130 @@
+# TODO
+
+## Phase 0 — Fondations ✅
+
+- [x] Arborescence initiale du projet
+- [x] requirements.txt + .env.example
+- [x] app/config/settings.py (Pydantic Settings, tous les paramètres métier)
+- [x] app/persistence/database.py (engine SQLModel, session factory)
+- [x] app/main.py (FastAPI + lifespan)
+- [x] Alembic initialisé (alembic.ini + alembic/env.py)
+
+## Phase 1 — Domaine métier ✅
+
+- [x] app/domain/entities/supplier.py
+- [x] app/domain/entities/company.py
+- [x] app/domain/entities/product.py
+- [x] app/domain/entities/product_category.py
+- [x] app/domain/entities/transaction.py
+- [x] app/domain/entities/event.py
+- [x] app/domain/entities/tick.py
+- [x] app/domain/rules.py (invariants métier)
+
+## Phase 2 — Persistance ✅
+
+- [x] app/persistence/models/ (SQLModel, table=True)
+- [x] app/persistence/repositories/ (CRUD par entité)
+- [x] Première migration Alembic (schéma initial — 9 tables)
+
+## Phase 3 — Seed data ✅
+
+- [x] app/persistence/seed.py (3 catégories, 12 produits, 5 fournisseurs, 8 entreprises)
+- [x] app/simulation/name_generator.py
+
+## Phase 4 — Moteur de simulation ✅
+
+- [x] app/simulation/state.py (SimulationState : IDLE/RUNNING/PAUSED/STOPPED)
+- [x] app/simulation/randomizer.py
+- [x] app/simulation/actions.py (restock, achats B2B, consommation B2C)
+- [x] app/simulation/engine.py (run_tick — cycle complet 8 étapes)
+- [x] app/simulation/runner.py (boucle asyncio + stop/reset)
+
+## Phase 5 — Événements ✅
+
+- [x] app/events/definitions.py (7 types V1 + EVENT_REGISTRY)
+- [x] app/events/effects.py (EFFECT_HANDLERS, apply_event)
+- [x] app/events/trigger.py (déclencheur probabiliste par tick)
+
+## Phase 6 — Logs structurés ✅
+
+- [x] app/logging/setup.py (structlog JSON)
+- [x] app/logging/business_log.py (double écriture JSON + DB journal)
+- [x] Intégration dans engine, actions, events, runner
+
+## Phase 7 — API FastAPI ✅
+
+- [x] app/api/routes/simulation.py (start/pause/resume/stop)
+- [x] app/api/routes/status.py
+- [x] app/api/routes/transactions.py
+- [x] app/api/routes/events.py
+- [x] app/api/routes/logs.py (journal lisible UI)
+- [x] app/api/routes/config.py (GET/PUT paramètres à chaud)
+- [x] app/api/schemas/ (modèles de réponse Pydantic)
+
+## Phase 8 — Interface web ✅
+
+- [x] app/web/templates/base.html
+- [x] app/web/templates/index.html (état, stats, journal, contrôles)
+- [x] app/web/templates/config.html
+- [x] app/web/static/js/poll.js (polling 3s)
+- [x] app/web/static/css/style.css (thème sombre)
+- [x] app/web/routes/pages.py
+
+## Phase 9 — Tests ✅
+
+- [x] tests/unit/test_rules.py (15+ cas : achats, embargo, inflation, faillite)
+- [x] tests/unit/test_engine.py (state lifecycle, supplier/company entities)
+- [x] tests/unit/test_events.py (registry, classification ongoing/immediate)
+- [x] tests/api/test_simulation_routes.py (health, contrôles, 409, config)
+
+## Phase 10 — Observabilité ✅
+
+- [x] app/observability/metrics.py (compteurs thread-safe, format Prometheus)
+- [x] app/api/routes/metrics.py (GET /metrics)
+- [x] Intégration dans engine, actions, runner
+
+## Phase 11 — Parties (SimulationRun) + Config événements par type ✅
+
+- [x] app/persistence/models/simulation_run.py (table simulation_runs)
+- [x] app/persistence/repositories/simulation_run_repo.py (create, close, get_all)
+- [x] run_id FK ajouté à : transactions, events, tick_logs, simulation_logs
+- [x] is_seed flag ajouté à : companies, suppliers
+- [x] app/persistence/seed.py → reset_entities() (supprime dynamiques, reset seeds)
+- [x] Migration Alembic 0002 (simulation_runs, run_id FKs, is_seed, drop unique tick_number)
+- [x] runner.py → start_runner(session) crée SimulationRun, stop_runner() le clôture sans supprimer l'historique
+- [x] engine.py, actions.py, effects.py, business_log.py → run_id propagé à tous les writes
+- [x] Tous les repos → filtrage par run_id (run_id=None = pas de filtre)
+- [x] Config événements par type : 14 nouveaux paramètres (event_{type}_enabled + event_{type}_probability)
+- [x] trigger.py → boucle sur tous les types activés avec probabilité individuelle
+- [x] API routes (events, logs, transactions, status, config) → mise à jour
+- [x] .env.example → mise à jour (14 nouveaux paramètres)
+- [x] docs/simulation-rules.md → mise à jour (parties, config événements)
+
+## Phase 12 — Packaging Docker ✅ (2026-07-09)
+
+- [x] Dockerfile (python:3.12-slim, migrations + uvicorn)
+- [x] docker-compose.yml (app + PostgreSQL 16, healthcheck, volume persistant)
+- [x] .gitignore + .dockerignore (préparation push GitHub)
+- [x] README : démarrage rapide Docker (instructions datées)
+
+## Phase 13 — Prometheus + Grafana (validée le 2026-07-10, mode formation)
+
+- [ ] Service Prometheus dans docker-compose (scrape de GET /metrics)
+- [ ] Service Grafana pré-provisionné (datasource Prometheus)
+- [ ] Dashboard TradeSim — requêtes PromQL écrites par l'utilisateur (exercice formation)
+- [ ] README/doc mis à jour
+
+## Phase 14 — VictoriaMetrics (après la 13)
+
+- [ ] Service VictoriaMetrics en stockage longue durée derrière Prometheus (remote_write)
+- [ ] Datasource Grafana VictoriaMetrics — comparaison des deux sources
+- [ ] Doc mise à jour
+
+## Évolutions futures (hors V1) — rien de décidé, sandbox ouvert
+- [ ] Kubernetes
+- [ ] Kafka (streaming des événements)
+- [ ] MLOps sur les données générées
+- [ ] KDB pour séries temporelles
+- [ ] Nouveaux types d'événements (V2)
+- [ ] Plusieurs marchés de consommation
+- [ ] Authentification / multi-tenant

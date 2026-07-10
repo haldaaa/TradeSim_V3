@@ -1,0 +1,84 @@
+# Fonctionnalités de TradeSim — inventaire et conformité
+
+> État au **2026-07-10** (version 1.0.2). Vérifié en conditions réelles le 2026-07-09
+> (cycle complet seed → start → ticks → pause/resume → stop, 51/51 tests).
+> Référence : `docs/product-spec.md` et `docs/simulation-rules.md` (cahier des charges).
+
+## Fonctionnalités implémentées
+
+### Moteur de simulation
+- Boucle de ticks asyncio, durée paramétrable (défaut 3 s), cycle en 8 étapes stable
+- Ravitaillement automatique des fournisseurs à chaque tick (% du stock max, paramétrable)
+- Achats B2B probabilistes des entreprises (probabilité, quantités et nombre de produits bornés)
+- Consommation B2C du marché client abstrait (taux aléatoire borné par tick)
+- Faillites : entreprise désactivée sous le seuil de budget
+- Création dynamique d'entités (entreprises, fournisseurs, produits) avec probabilités et plafonds
+- Contrôles : start / pause / resume / stop (pause conserve l'état, stop réinitialise au seed)
+
+### Événements (7 types V1)
+- Inflation produit / catégorie (temporaire, retour au prix de base après N ticks)
+- Baisse de stock produit / catégorie
+- Embargo produit / catégorie, indisponibilité produit (bloquent l'achat pendant N ticks)
+- Chaque type indépendamment activable avec sa propre probabilité par tick
+- Limite d'événements simultanés ; persistés avec type, cible, valeur, tick début/fin
+
+### Prix et transactions
+- Prix de base individuels par produit (seed), marges par entreprise pour la revente B2C
+- Le prix enregistré dans une transaction est le prix actif au moment de l'échange (inflation incluse)
+- Table unique `transactions` avec type `B2B` / `B2C`
+
+### Parties (SimulationRun)
+- Chaque Start crée un run ; toutes les données (transactions, événements, logs) portent son `run_id`
+- Stop clôture le run, désactive ses événements, remet les entités au seed — l'historique est conservé
+- L'UI n'affiche que la partie en cours
+
+### Persistance
+- PostgreSQL, 10 tables SQLModel, migrations Alembic versionnées (0001, 0002)
+- Seed automatique si base vide : 3 catégories, 12 produits, 5 fournisseurs, 8 entreprises
+
+### API REST
+- `POST /api/simulation/{start,pause,resume,stop}` · `GET /api/status`
+- `GET /api/transactions` (paginé) · `GET /api/events` · `GET /api/logs`
+- `GET/PUT /api/config` (paramètres à chaud, sans redémarrage) · `GET /health`
+- Documentation interactive `/docs` (OpenAPI)
+
+### Interface web
+- Dashboard : état, tick courant, stats, journal métier en français (polling 3 s), contrôles
+- Page configuration : tous les paramètres modifiables à chaud, groupés par domaine
+
+### Logs et observabilité
+- Logs JSON structurés (structlog) : loggers `tech` et `business` séparés
+- Journal métier en double écriture : JSON stdout + table `simulation_logs` (lisible dans l'UI)
+- `GET /metrics` au format Prometheus : ticks, transactions B2B/B2C, événements, faillites, entités actives
+
+### Packaging
+- Dockerfile + docker-compose (app + PostgreSQL 16) : lancement en une commande
+- Tests : 51 tests unitaires et API
+
+## Conformité au cahier des charges
+
+| Exigence de la spec | Statut |
+|---|---|
+| Système par ticks, cycle stable et paramétrable | ✅ |
+| Fournisseurs spécialisés par catégorie, restock systématique | ✅ |
+| Entreprises : budget, achats aléatoires sous contraintes, faillite | ✅ |
+| Marché client abstrait (pas de clients individuels) | ✅ |
+| Prix de base fixes, inflation temporaire, pas d'offre/demande | ✅ |
+| 7 types d'événements, liste fermée V1, paramétrables par type | ✅ |
+| Création dynamique d'entités journalisée et plafonnée | ✅ |
+| Parties : historique conservé par run, reset seed au stop | ✅ |
+| Invariants métier (budget, stock, embargo, traçabilité) | ✅ testés |
+| UI : état, stats, journal, contrôles, page config | ✅ |
+| Traçabilité : transactions, événements, logs, états de tick | ✅ |
+| Seed : 3 catégories, 12 produits, prix individuels | ✅ |
+| Dashboards de visualisation (« après socle V1 » dans la spec) | 🔜 Phase 13 (Grafana) |
+
+### Écarts mineurs connus
+- Les messages d'événements du journal UI affichent la description anglaise brute
+  (« Blocks purchase of all products in a category for N ticks ») — cosmétique
+- `datetime.utcnow()` déprécié (Python 3.12) dans `app/simulation/state.py` et les tests
+
+### Au-delà de la spec (bonus)
+- Marges de revente par entreprise (la spec ne détaillait pas le prix B2C)
+- Endpoint `/metrics` Prometheus et `/health` avec ping DB
+- Packaging Docker complet (la spec le classait en évolution future)

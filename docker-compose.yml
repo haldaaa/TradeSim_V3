@@ -1,0 +1,29 @@
+# TradeSim — stack complète (app + PostgreSQL)
+# Lancer : docker compose up --build
+# UI     : http://localhost:8000
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: tradesim
+    volumes:
+      - tradesim_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d tradesim"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://postgres:password@db:5432/tradesim
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  tradesim_pgdata:

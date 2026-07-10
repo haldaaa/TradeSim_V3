@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+{% block title %}TradeSim — Configuration{% endblock %}
+
+{% block content %}
+<div class="config-page">
+  <section class="card">
+    <h2>Configuration de la simulation</h2>
+    <p class="note">Les modifications sont appliquées au prochain tick. Elles ne sont pas persistées au redémarrage.</p>
+
+    <form id="config-form" onsubmit="saveConfig(event)">
+
+      <fieldset>
+        <legend>Moteur</legend>
+        <div class="form-row">
+          <label>Durée d'un tick (secondes)</label>
+          <input type="number" name="tick_duration_seconds" min="1" max="60">
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Entreprises</legend>
+        <div class="form-row">
+          <label>Probabilité d'achat par tick</label>
+          <input type="number" name="company_purchase_probability" min="0" max="1" step="0.05">
+        </div>
+        <div class="form-row">
+          <label>Quantité min achetée</label>
+          <input type="number" name="company_purchase_quantity_min" min="1">
+        </div>
+        <div class="form-row">
+          <label>Quantité max achetée</label>
+          <input type="number" name="company_purchase_quantity_max" min="1">
+        </div>
+        <div class="form-row">
+          <label>Produits max par achat</label>
+          <input type="number" name="company_purchase_products_max" min="1" max="12">
+        </div>
+        <div class="form-row">
+          <label>Seuil de faillite (€)</label>
+          <input type="number" name="company_bankruptcy_threshold" min="0">
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Fournisseurs</legend>
+        <div class="form-row">
+          <label>Taux de restock par tick</label>
+          <input type="number" name="supplier_restock_rate" min="0" max="1" step="0.05">
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Marché client</legend>
+        <div class="form-row">
+          <label>Taux de consommation min</label>
+          <input type="number" name="customer_consumption_rate_min" min="0" max="1" step="0.01">
+        </div>
+        <div class="form-row">
+          <label>Taux de consommation max</label>
+          <input type="number" name="customer_consumption_rate_max" min="0" max="1" step="0.01">
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Événements — Paramètres globaux</legend>
+        <div class="form-row">
+          <label>Max événements simultanés</label>
+          <input type="number" name="max_concurrent_events" min="0" max="10">
+        </div>
+        <div class="form-row">
+          <label>Durée inflation (ticks)</label>
+          <input type="number" name="inflation_duration_ticks" min="1">
+        </div>
+        <div class="form-row">
+          <label>Facteur inflation min (×)</label>
+          <input type="number" name="inflation_factor_min" min="1.0" max="5.0" step="0.05">
+        </div>
+        <div class="form-row">
+          <label>Facteur inflation max (×)</label>
+          <input type="number" name="inflation_factor_max" min="1.0" max="5.0" step="0.05">
+        </div>
+        <div class="form-row">
+          <label>Durée embargo (ticks)</label>
+          <input type="number" name="embargo_duration_ticks" min="1">
+        </div>
+        <div class="form-row">
+          <label>Durée indisponibilité (ticks)</label>
+          <input type="number" name="unavailability_duration_ticks" min="1">
+        </div>
+        <div class="form-row">
+          <label>Taux baisse stock min</label>
+          <input type="number" name="stock_drop_rate_min" min="0" max="1" step="0.05">
+        </div>
+        <div class="form-row">
+          <label>Taux baisse stock max</label>
+          <input type="number" name="stock_drop_rate_max" min="0" max="1" step="0.05">
+        </div>
+        <div class="form-row">
+          <label>Création dynamique d'entités</label>
+          <input type="checkbox" name="dynamic_entity_creation_enabled">
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Événements — Activation et probabilités par type</legend>
+        <p class="note">Chaque type peut être activé/désactivé indépendamment. La probabilité est la chance de déclenchement à chaque tick (0 = jamais, 1 = toujours).</p>
+
+        <table class="events-table">
+          <thead>
+            <tr>
+              <th>Type d'événement</th>
+              <th>Activé</th>
+              <th>Probabilité (0–1)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Inflation produit</td>
+              <td><input type="checkbox" name="event_product_inflation_enabled"></td>
+              <td><input type="number" name="event_product_inflation_probability" min="0" max="1" step="0.01"></td>
+            </tr>
+            <tr>
+              <td>Inflation catégorie</td>
+              <td><input type="checkbox" name="event_category_inflation_enabled"></td>
+              <td><input type="number" name="event_category_inflation_probability" min="0" max="1" step="0.01"></td>
+            </tr>
+            <tr>
+              <td>Baisse stock produit</td>
+              <td><input type="checkbox" name="event_product_stock_drop_enabled"></td>
+              <td><input type="number" name="event_product_stock_drop_probability" min="0" max="1" step="0.01"></td>
+            </tr>
+            <tr>
+              <td>Baisse stock catégorie</td>
+              <td><input type="checkbox" name="event_category_stock_drop_enabled"></td>
+              <td><input type="number" name="event_category_stock_drop_probability" min="0" max="1" step="0.01"></td>
+            </tr>
+            <tr>
+              <td>Embargo produit</td>
+              <td><input type="checkbox" name="event_product_embargo_enabled"></td>
+              <td><input type="number" name="event_product_embargo_probability" min="0" max="1" step="0.01"></td>
+            </tr>
+            <tr>
+              <td>Embargo catégorie</td>
+              <td><input type="checkbox" name="event_category_embargo_enabled"></td>
+              <td><input type="number" name="event_category_embargo_probability" min="0" max="1" step="0.01"></td>
+            </tr>
+            <tr>
+              <td>Indisponibilité produit</td>
+              <td><input type="checkbox" name="event_product_unavailability_enabled"></td>
+              <td><input type="number" name="event_product_unavailability_probability" min="0" max="1" step="0.01"></td>
+            </tr>
+          </tbody>
+        </table>
+      </fieldset>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-primary">Enregistrer</button>
+        <span id="save-feedback"></span>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Load current config into form on page load
+  fetch('/api/config')
+    .then(r => r.json())
+    .then(cfg => {
+      Object.entries(cfg).forEach(([key, val]) => {
+        const el = document.querySelector(`[name="${key}"]`);
+        if (!el) return;
+        if (el.type === 'checkbox') el.checked = val;
+        else el.value = val;
+      });
+    });
+
+  function saveConfig(e) {
+    e.preventDefault();
+    const form = document.getElementById('config-form');
+    const data = {};
+
+    // Collect all text/number inputs
+    new FormData(form).forEach((val, key) => {
+      const el = form.querySelector(`[name="${key}"]`);
+      if (el && el.type === 'number') data[key] = Number(val);
+      else if (el) data[key] = val;
+    });
+
+    // Explicitly collect checkboxes (unchecked ones are absent from FormData)
+    form.querySelectorAll('input[type="checkbox"]').forEach(el => {
+      data[el.name] = el.checked;
+    });
+
+    fetch('/api/config', {
+      method: 'PUT',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(data),
+    })
+    .then(r => r.json())
+    .then(() => {
+      const fb = document.getElementById('save-feedback');
+      fb.textContent = '✓ Enregistré';
+      setTimeout(() => fb.textContent = '', 2000);
+    })
+    .catch(() => {
+      const fb = document.getElementById('save-feedback');
+      fb.textContent = '✗ Erreur lors de la sauvegarde';
+    });
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,126 @@
+"""
+Domain rules and invariants.
+
+Pure functions — no DB, no I/O, no side effects.
+Called by the simulation engine to validate actions before execution.
+"""
+
+from app.domain.entities.company import Company
+from app.domain.entities.event import Event
+from app.domain.entities.product import Product
+from app.domain.entities.supplier import Supplier
+from app.domain.enums import EventType
+
+
+# ---------------------------------------------------------------------------
+# Purchase invariants
+# ---------------------------------------------------------------------------
+
+def can_company_buy(
+    company: Company,
+    supplier: Supplier,
+    product: Product,
+    quantity: int,
+    unit_price: float,
+) -> tuple[bool, str]:
+    """
+    Returns (True, "") if the purchase is valid, or (False, reason) otherwise.
+    All invariants must hold before a B2B transaction is created.
+    """
+    if not company.is_active:
+        return False, f"Company {company.id} is inactive"
+
+    if not supplier.is_active:
+        return False, f"Supplier {supplier.id} is inactive"
+
+    if not product.is_active:
+        return False, f"Product {product.id} is inactive"
+
+    if quantity <= 0:
+        return False, "Quantity must be positive"
+
+    if not company.can_afford(unit_price, quantity):
+        return False, (
+            f"Company {company.id} cannot afford {quantity}x product {product.id} "
+            f"at {unit_price} (budget={company.budget:.2f})"
+        )
+
+    if not supplier.has_stock(product.id, quantity):
+        return False, (
+            f"Supplier {supplier.id} has insufficient stock for product {product.id}: "
+            f"requested {quantity}, available {supplier.get_stock(product.id)}"
+        )
+
+    if company.total_inventory_units() + quantity > company.inventory_max:
+        return False, (
+            f"Company {company.id} inventory full "
+            f"({company.total_inventory_units()}/{company.inventory_max})"
+        )
+
+    return True, ""
+
+
+def can_customer_buy_from(company: Company, product_id: int, quantity: int) -> tuple[bool, str]:
+    """
+    Returns (True, "") if the customer market can consume from this company.
+    """
+    if not company.is_active:
+        return False, f"Company {company.id} is inactive"
+
+    if company.get_inventory(product_id) < quantity:
+        return False, (
+            f"Company {company.id} has insufficient inventory for product {product_id}"
+        )
+
+    return True, ""
+
+
+# ---------------------------------------------------------------------------
+# Event / availability checks
+# ---------------------------------------------------------------------------
+
+def is_product_blocked(
+    product: Product,
+    active_events: list[Event],
+) -> bool:
+    """
+    Returns True if the product is under embargo or unavailability.
+    Blocked products cannot be bought by companies (B2B).
+    """
+    blocking_types = {EventType.PRODUCT_EMBARGO, EventType.PRODUCT_UNAVAILABILITY}
+    for event in active_events:
+        if event.type in blocking_types and event.target_id == product.id:
+            return True
+    return False
+
+
+def is_category_blocked(
+    category_id: int,
+    active_events: list[Event],
+) -> bool:
+    """
+    Returns True if the whole category is under embargo.
+    """
+    for event in active_events:
+        if event.type == EventType.CATEGORY_EMBARGO and event.target_id == category_id:
+            return True
+    return False
+
+
+def get_effective_price(
+    product: Product,
+    active_events: list[Event],
+) -> float:
+    """
+    Returns the current effective price of a product, accounting for
+    any active inflation events. The highest applicable factor wins.
+    """
+    factor = 1.0
+
+    for event in active_events:
+        if event.type == EventType.PRODUCT_INFLATION and event.target_id == product.id:
+            factor = max(factor, event.effect_value)
+        elif event.type == EventType.CATEGORY_INFLATION and event.target_id == product.category_id:
+            factor = max(factor, event.effect_value)
+
+    return round(product.base_price * factor, 2)

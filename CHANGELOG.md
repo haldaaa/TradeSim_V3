@@ -1,0 +1,126 @@
+# CHANGELOG
+
+## [1.0.2] — Packaging Docker — 2026-07-09
+
+### Added
+- `Dockerfile` (python:3.12-slim — migrations Alembic puis uvicorn au démarrage)
+- `docker-compose.yml` (app + PostgreSQL 16, healthcheck, volume `tradesim_pgdata`) — lancement en une commande : `docker compose up --build`
+- `.dockerignore` et `.gitignore` (préparation du push GitHub — `.env` et `.venv` exclus)
+
+### Changed
+- `README.md` : section « Démarrage rapide — Docker » (instructions datées et vérifiées le 09/07/2026)
+
+### Verified
+- Stack compose testée de bout en bout : build → migrations → seed → start → ticks → stop
+- Logs JSON structurés confirmés sur stdout du conteneur (loggers `tech` et `business`)
+
+## [1.0.1] — Correctifs de reprise — 2026-07-09
+
+### Fixed
+- `app/logging/setup.py` : crash au démarrage — le processeur `structlog.stdlib.add_logger_name` exige des loggers stdlib ; `PrintLoggerFactory` remplacée par `structlog.stdlib.LoggerFactory` (cohérent avec le handler stdlib déjà configuré)
+- `app/api/routes/simulation.py` : `POST /api/simulation/start` renvoyait 500 (`RuntimeError: no running event loop`) — les routes sync s'exécutent dans un threadpool sans boucle asyncio ; les 4 routes de contrôle passent en `async def`
+- `app/persistence/seed.py` : `POST /api/simulation/stop` renvoyait 500 (`ForeignKeyViolation` sur `supplier_stocks`) — l'ordre de suppression ORM n'était pas garanti sans `Relationship()` déclaré ; remplacé par des `DELETE` SQL explicites (enfants puis parents)
+
+### Verified
+- Environnement recréé de zéro : venv Python 3.12, PostgreSQL 16 (Docker, conteneur `tradesim-postgres`), migrations 0001+0002 OK
+- Cycle complet validé en conditions réelles : seed → start → ticks (B2B, B2C, événements, spawn dynamique, faillites) → pause → resume → stop (reset seed + historique conservé)
+- 51/51 tests passent
+
+### Known issues (mineur)
+- Les messages d'événements du journal UI utilisent la description anglaise brute du registre (ex. « Blocks purchase of all products in a category for N ticks »)
+- `datetime.utcnow()` déprécié (Python 3.12) dans `app/simulation/state.py` et les tests
+
+## [1.0.0] — V1 stable — 2026-04-08
+
+### Résumé
+Version 1 complète et stable de TradeSim — simulateur de marché économique artificiel.
+Toutes les 10 phases ont été implémentées, testées et documentées.
+
+### Architecture
+- Monolithe modulaire : domain / persistence / simulation / events / api / web / logging / observability
+- Séparation stricte : aucune logique métier dans les routes FastAPI
+- Entités domaine (dataclasses pures) séparées des modèles persistance (SQLModel)
+
+### Ajouts Phase 1 — Domaine métier
+- `app/domain/entities/` : Supplier, Company, Product, ProductCategory, Transaction, Event, Tick
+- `app/domain/enums.py` : TransactionType, EventType (7 types V1), SimulationStatus
+- `app/domain/rules.py` : can_company_buy(), can_customer_buy_from(), get_effective_price(), is_product_blocked(), is_category_blocked()
+
+### Ajouts Phase 2 — Persistance
+- `app/persistence/models/` : 9 tables SQLModel (suppliers, supplier_stocks, companies, company_inventory, products, product_categories, transactions, events, ticks, simulation_logs)
+- `app/persistence/repositories/` : SupplierRepository, CompanyRepository, ProductRepository, TransactionRepository, EventRepository, TickRepository, SimulationLogRepository
+- Migration Alembic initiale : `alembic/versions/0001_initial_schema.py`
+
+### Ajouts Phase 3 — Seed data
+- `app/persistence/seed.py` : 3 catégories, 12 produits avec prix individuels, 5 fournisseurs spécialisés par catégorie, 8 entreprises avec budgets et marges aléatoires
+- `app/simulation/name_generator.py` : générateur de noms sans répétition
+
+### Ajouts Phase 4 — Moteur de simulation
+- `app/simulation/state.py` : singleton SimulationState, lifecycle IDLE→RUNNING→PAUSED→STOPPED
+- `app/simulation/randomizer.py` : toutes les décisions aléatoires isolées (probabilité d'achat, quantités, taux de consommation, etc.)
+- `app/simulation/actions.py` : restock_suppliers(), process_company_purchases() B2B, process_customer_consumption() B2C
+- `app/simulation/engine.py` : run_tick() — cycle complet 8 étapes
+- `app/simulation/runner.py` : boucle asyncio, start/pause/resume/stop+reset
+
+### Ajouts Phase 5 — Événements
+- `app/events/definitions.py` : 7 types V1 (inflation produit/catégorie, chute de stock, embargo, indisponibilité), EVENT_REGISTRY extensible
+- `app/events/effects.py` : EFFECT_HANDLERS dispatch table, apply_event() entry point
+- `app/events/trigger.py` : trigger_events() probabiliste par tick, limite concurrente configurable
+
+### Ajouts Phase 6 — Logs structurés
+- `app/logging/setup.py` : structlog JSON, get_tech_logger(), get_business_logger()
+- `app/logging/business_log.py` : log_event() double-écriture (JSON + table simulation_logs)
+
+### Ajouts Phase 7 — API REST
+- `POST /api/simulation/start|pause|resume|stop`
+- `GET /api/status` — état courant + statistiques
+- `GET /api/transactions` — historique paginé
+- `GET /api/events` — événements actifs
+- `GET /api/logs` — journal lisible pour l'UI (polling)
+- `GET /api/config` + `PUT /api/config` — paramètres à chaud (in-memory)
+
+### Ajouts Phase 8 — Interface web
+- Dashboard temps réel : badge statut, compteur ticks, stats clés, journal métier défilant
+- Page config : formulaire groupé par domaine, rechargement sans redémarrage
+- Polling JS 3 secondes (`poll.js`), thème sombre CSS
+
+### Ajouts Phase 9 — Tests
+- 15+ tests unitaires règles métier (`test_rules.py`)
+- Tests lifecycle SimulationState + entités Supplier/Company (`test_engine.py`)
+- Tests registry événements + classification (`test_events.py`)
+- Tests routes API avec mocks FastAPI TestClient (`test_simulation_routes.py`)
+
+### Ajouts Phase 10 — Observabilité
+- `app/observability/metrics.py` : compteurs thread-safe, format Prometheus
+- `GET /metrics` : endpoint Prometheus-compatible (ticks, B2B, B2C, events, bankruptcies, active entities)
+
+---
+
+## [0.1.0] — Phase 0 complète — 2026-03-30
+
+### Added
+- Arborescence complète du projet (app/, tests/, alembic/)
+- `requirements.txt` avec toutes les dépendances V1
+- `.env.example` avec tous les paramètres configurables documentés
+- `app/config/settings.py` — Pydantic Settings, lecture depuis .env
+- `app/persistence/database.py` — engine SQLModel, session factory, create_db_and_tables()
+- `app/main.py` — FastAPI avec lifespan, mount static, health check
+- `alembic.ini` + `alembic/env.py` — migrations versionnées prêtes à l'emploi
+
+### Decisions
+- ORM : SQLModel
+- Config : .env + Pydantic Settings
+- Migrations : Alembic
+- UI refresh : polling simple JS
+
+---
+
+## [0.0.1] — Cadrage initial
+
+### Added
+- Cadrage initial du projet
+- Règles de gouvernance (CLAUDE.md)
+- Spécification produit (docs/product-spec.md)
+- Règles de simulation complètes avec paramètres (docs/simulation-rules.md)
+- Guide d'architecture (docs/architecture.md)
+- Journal de bord avec arbitrages (docs/notes.md)

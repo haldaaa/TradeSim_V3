@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}TradeSim — Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+
+  <!-- État de la simulation -->
+  <section class="card" id="sim-state">
+    <h2>Simulation</h2>
+    <div class="state-row">
+      <span class="badge" id="status-badge">—</span>
+      <span class="tick-label">Tick <strong id="current-tick">—</strong></span>
+    </div>
+    <div class="controls">
+      <button id="btn-start"  onclick="simAction('start')">▶ Start</button>
+      <button id="btn-pause"  onclick="simAction('pause')">⏸ Pause</button>
+      <button id="btn-resume" onclick="simAction('resume')">▶ Resume</button>
+      <button id="btn-stop"   onclick="simAction('stop')" class="btn-danger">■ Stop</button>
+    </div>
+  </section>
+
+  <!-- Statistiques -->
+  <section class="card" id="stats">
+    <h2>Statistiques</h2>
+    <div class="stats-grid">
+      <div class="stat"><span class="stat-value" id="stat-companies">—</span><span class="stat-label">Entreprises actives</span></div>
+      <div class="stat"><span class="stat-value" id="stat-suppliers">—</span><span class="stat-label">Fournisseurs actifs</span></div>
+      <div class="stat"><span class="stat-value" id="stat-transactions">—</span><span class="stat-label">Transactions totales</span></div>
+      <div class="stat"><span class="stat-value" id="stat-events">—</span><span class="stat-label">Événements actifs</span></div>
+    </div>
+  </section>
+
+  <!-- Journal -->
+  <section class="card journal-card">
+    <h2>Journal</h2>
+    <div id="journal" class="journal"></div>
+  </section>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Start polling immediately on page load
+  pollAll();
+  setInterval(pollAll, 3000);
+</script>
+{% endblock %}

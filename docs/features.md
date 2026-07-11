@@ -12,7 +12,7 @@
 - Achats B2B probabilistes des entreprises (probabilité, quantités et nombre de produits bornés)
 - Consommation B2C du marché client abstrait (taux aléatoire borné par tick)
 - Faillites : entreprise désactivée sous le seuil de budget
-- Création dynamique d'entités (entreprises, fournisseurs, produits) avec probabilités et plafonds
+- Création dynamique d'entités (entreprises et fournisseurs) avec probabilités et plafonds — la création de produits est une évolution future
 - Contrôles : start / pause / resume / stop (pause conserve l'état, stop réinitialise au seed)
 
 ### Événements (7 types V1)
@@ -74,9 +74,11 @@
 | Dashboards de visualisation (« après socle V1 » dans la spec) | 🔜 Phase 13 (Grafana) |
 
 ### Écarts mineurs connus
-- Les messages d'événements du journal UI affichent la description anglaise brute
-  (« Blocks purchase of all products in a category for N ticks ») — cosmétique
-- `datetime.utcnow()` déprécié (Python 3.12) dans `app/simulation/state.py` et les tests
+- Aucun à ce jour — les écarts relevés lors de l'audit du 2026-07-10 (messages
+  d'événements en anglais, `datetime.utcnow()` déprécié, paramètres morts,
+  Start-pendant-Pause, validation config partielle) ont été corrigés en v1.0.4
+- Point de surveillance (non corrigé, acceptable V1) : le calcul du statut recharge
+  toutes les entreprises et leurs inventaires à chaque poll de 3 s (requêtes N+1)
 
 ### Au-delà de la spec (bonus)
 - Marges de revente par entreprise (la spec ne détaillait pas le prix B2C)

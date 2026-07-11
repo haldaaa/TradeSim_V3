@@ -1,4 +1,6 @@
 from datetime import datetime
+
+from app.utils import utcnow
 from typing import Optional
 
 from sqlmodel import Field, SQLModel
@@ -18,7 +20,7 @@ class TransactionModel(SQLModel, table=True):
     seller_id: int = Field(index=True)   # supplier_id (B2B) or company_id (B2C)
     buyer_id: int = Field(index=True)    # company_id (B2B) or 0 for customer market (B2C)
     tick_number: int = Field(index=True)
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=utcnow)
     run_id: Optional[int] = Field(default=None, foreign_key="simulation_runs.id", index=True)
 
     def to_domain(self) -> Transaction:

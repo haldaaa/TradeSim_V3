@@ -31,8 +31,10 @@ def get_status(session: Session = Depends(get_session)):
         paused_at=simulation_state.paused_at,
         active_companies=len(company_repo.get_all(active_only=True)),
         active_suppliers=len(supplier_repo.get_all(active_only=True)),
-        total_transactions=transaction_repo.count_total(run_id=run_id),
-        total_events=event_repo.count_active(run_id=run_id),
+        # The UI shows the CURRENT run only — without a run, totals are zero
+        # (full history stays available via /api/transactions and /api/events).
+        total_transactions=transaction_repo.count_total(run_id=run_id) if run_id else 0,
+        total_events=event_repo.count_active(run_id=run_id) if run_id else 0,
     )
 
 

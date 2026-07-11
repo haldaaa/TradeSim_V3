@@ -50,13 +50,6 @@ def should_spawn_supplier() -> bool:
     )
 
 
-def should_spawn_product() -> bool:
-    return (
-        settings.dynamic_entity_creation_enabled
-        and random.random() < settings.new_product_spawn_probability
-    )
-
-
 def new_company_budget() -> float:
     return round(random.uniform(
         settings.new_company_budget_min,

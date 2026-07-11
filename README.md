@@ -6,7 +6,7 @@
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-51%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-53%20passing-brightgreen)
 
 TradeSim simulates an artificial economic market: suppliers restock, companies buy from suppliers (B2B), an abstract customer market consumes goods (B2C), and random events (inflation, embargoes, shortages) shake prices and stocks — all in real time, tick by tick.
 
@@ -19,13 +19,13 @@ The simulation itself is deliberately simple. The point of the project is everyt
 - **Tick-based engine** — asyncio loop, one tick every 3 s (configurable), deterministic 8-step cycle
 - **Market actors** — category-specialized suppliers, budget-constrained companies (with bankruptcy), an abstract consumer market
 - **7 event types** — product/category inflation, stock drops, embargoes, unavailability; each independently toggleable with its own per-tick probability
-- **Dynamic entities** — new companies, suppliers and products can spawn mid-run (probabilistic, capped)
+- **Dynamic entities** — new companies and suppliers can spawn mid-run (probabilistic, capped)
 - **Simulation runs** — every start creates a run; stop resets entities to seed state while **preserving full history** per `run_id`
 - **Live web dashboard** — status, stats, human-readable business journal (3 s polling), start/pause/resume/stop controls
 - **Hot-reload config** — every parameter tunable at runtime from the UI or `PUT /api/config`, no restart needed
 - **Structured JSON logs** — separate `tech` and `business` loggers (structlog), aggregation-ready
 - **Prometheus metrics** — `GET /metrics`: ticks, B2B/B2C transactions, events, bankruptcies, active entities
-- **51 automated tests** — business rules, engine lifecycle, events, API routes
+- **53 automated tests** — business rules, engine lifecycle, events, API routes
 
 ## Quick start
 
@@ -57,7 +57,7 @@ Click **Start** on the dashboard and watch the market live. Stop the stack with 
 3. Companies decide to buy (probabilistic, budget & stock constraints)  → B2B transactions
 4. Customer market consumes company inventories (random rate)           → B2C transactions
 5. Events may trigger (per-type probability), expired events deactivate
-6. Dynamic entities may spawn (new company / supplier / product)
+6. Dynamic entities may spawn (new company / supplier)
 7. Tick state persisted
 8. Logs & metrics emitted
 ```
@@ -145,7 +145,7 @@ uvicorn app.main:app --reload    # start the dev server
 ## Tests
 
 ```bash
-pytest                    # 51 tests: rules, engine, events, API
+pytest                    # 53 tests: rules, engine, events, API
 pytest --cov=app tests/
 ```
 

@@ -13,7 +13,6 @@ class Settings(BaseSettings):
 
     # --- Simulation engine ---
     tick_duration_seconds: int = 3
-    simulation_autostart: bool = False
 
     # --- Suppliers ---
     initial_supplier_count: int = 5
@@ -43,7 +42,6 @@ class Settings(BaseSettings):
     dynamic_entity_creation_enabled: bool = True
     new_company_spawn_probability: float = 0.05
     new_supplier_spawn_probability: float = 0.03
-    new_product_spawn_probability: float = 0.02
     new_company_budget_min: float = 500.0
     new_company_budget_max: float = 2000.0
     new_supplier_stock_min: int = 30

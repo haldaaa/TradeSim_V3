@@ -1,4 +1,6 @@
 from datetime import datetime
+
+from app.utils import utcnow
 from typing import Optional
 
 from sqlmodel import Session, select
@@ -21,7 +23,7 @@ class SimulationLogRepository:
             tick_number=tick_number,
             level=level,
             message=message,
-            created_at=datetime.utcnow(),
+            created_at=utcnow(),
             run_id=run_id,
         ))
         self.session.commit()

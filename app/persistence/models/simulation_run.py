@@ -1,4 +1,6 @@
 from datetime import datetime
+
+from app.utils import utcnow
 from typing import Optional
 
 from sqlmodel import Field, SQLModel
@@ -14,6 +16,6 @@ class SimulationRunModel(SQLModel, table=True):
     __tablename__ = "simulation_runs"
 
     id: Optional[int] = Field(default=None, primary_key=True)
-    started_at: datetime = Field(default_factory=datetime.utcnow)
+    started_at: datetime = Field(default_factory=utcnow)
     stopped_at: Optional[datetime] = Field(default=None)
     tick_count: int = Field(default=0)

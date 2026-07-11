@@ -16,12 +16,14 @@ from app.domain.rules import (
 )
 from datetime import datetime
 
+from app.utils import utcnow
+
 
 def make_event(event_type: EventType, target_id: int, effect_value: float = 1.3) -> Event:
     return Event(
         id=1, type=event_type, target_id=target_id,
         effect_value=effect_value, start_tick=1, end_tick=10,
-        is_active=True, created_at=datetime.utcnow(),
+        is_active=True, created_at=utcnow(),
     )
 
 

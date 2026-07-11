@@ -1,5 +1,15 @@
 # Notes — Journal de bord
 
+## Sujets à retravailler (quiz mode formation)
+
+Questions séchées, à revoir en début de session suivante :
+
+- **2026-07-11 — Parties et `run_id`** : pourquoi le dashboard affiche 0 après un Stop
+  alors que la base garde tout (partie en cours vs historique, filtrage par `run_id`)
+- **2026-07-11 — Dates naïves vs aware** : pourquoi `datetime.now(UTC)` ne remplace pas
+  directement `datetime.utcnow()` (fuseau porté par l'objet, incompatibilité de comparaison,
+  rôle du helper `app/utils.py:utcnow()`)
+
 ## Phase actuelle
 
 Documentation complète et arbitrages finalisés. Prêt à démarrer l'implémentation Phase 0.

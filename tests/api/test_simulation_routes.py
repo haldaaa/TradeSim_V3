@@ -49,6 +49,15 @@ def test_start_when_already_running_returns_409():
     assert r.status_code == 409
 
 
+def test_start_when_paused_returns_409():
+    """Starting from PAUSED would create a new run without resetting anything —
+    the API must force an explicit resume or stop first."""
+    reset_state()
+    simulation_state.status = SimulationStatus.PAUSED
+    r = client.post("/api/simulation/start")
+    assert r.status_code == 409
+
+
 def test_pause_when_running():
     reset_state()
     simulation_state.status = SimulationStatus.RUNNING
@@ -149,3 +158,12 @@ def test_config_rejects_min_gt_max():
         "customer_consumption_rate_max": 0.1,
     })
     assert r.status_code == 422
+
+
+def test_config_rejects_min_gt_current_max_in_separate_request():
+    """A partial update must be validated against CURRENT settings:
+    sending only min=0.9 (while current max is 0.20) must be rejected."""
+    r = client.put("/api/config", json={"customer_consumption_rate_min": 0.9})
+    assert r.status_code == 422
+    # The setting must be unchanged
+    assert client.get("/api/config").json()["customer_consumption_rate_min"] != 0.9

@@ -13,6 +13,11 @@ router = APIRouter(prefix="/simulation", tags=["simulation"])
 async def start(session: Session = Depends(get_session)):
     if simulation_state.status == SimulationStatus.RUNNING:
         raise HTTPException(status_code=409, detail="Simulation already running")
+    if simulation_state.status == SimulationStatus.PAUSED:
+        raise HTTPException(
+            status_code=409,
+            detail="Simulation is paused — use resume to continue or stop to end the run",
+        )
     start_runner(session)
     return {
         "status": simulation_state.status.value,

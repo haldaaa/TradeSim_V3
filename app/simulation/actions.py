@@ -12,7 +12,6 @@ No business rules here — those live in domain/rules.py.
 """
 
 import random
-from datetime import datetime
 from typing import Optional
 
 from sqlmodel import Session
@@ -38,6 +37,7 @@ from app.persistence.repositories.product_repo import ProductRepository
 from app.persistence.repositories.supplier_repo import SupplierRepository
 from app.persistence.repositories.transaction_repo import TransactionRepository
 from app.simulation import randomizer
+from app.utils import utcnow
 
 
 # ---------------------------------------------------------------------------
@@ -151,7 +151,7 @@ def process_company_purchases(
                 seller_id=supplier.id,
                 buyer_id=company.id,
                 tick_number=tick_number,
-                created_at=datetime.utcnow(),
+                created_at=utcnow(),
             ), run_id=run_id)
             total_transactions += 1
 
@@ -238,7 +238,7 @@ def process_customer_consumption(
                 seller_id=company.id,
                 buyer_id=0,  # 0 = customer market
                 tick_number=tick_number,
-                created_at=datetime.utcnow(),
+                created_at=utcnow(),
             ), run_id=run_id)
             total_transactions += 1
 

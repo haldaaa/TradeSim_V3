@@ -12,6 +12,8 @@ register it in EFFECT_HANDLERS.
 """
 
 from datetime import datetime
+
+from app.utils import utcnow
 from typing import Optional
 
 from sqlmodel import Session
@@ -48,7 +50,7 @@ def _create_ongoing_event(
         start_tick=tick_number,
         end_tick=tick_number + duration,
         is_active=True,
-        created_at=datetime.utcnow(),
+        created_at=utcnow(),
     )
     return EventRepository(session).save(event, run_id=run_id)
 
@@ -144,7 +146,7 @@ def apply_product_stock_drop(
         start_tick=tick_number,
         end_tick=tick_number,  # Immediate
         is_active=False,
-        created_at=datetime.utcnow(),
+        created_at=utcnow(),
     )
     return EventRepository(session).save(event, run_id=run_id)
 
@@ -177,7 +179,7 @@ def apply_category_stock_drop(
         start_tick=tick_number,
         end_tick=tick_number,
         is_active=False,
-        created_at=datetime.utcnow(),
+        created_at=utcnow(),
     )
     return EventRepository(session).save(event, run_id=run_id)
 
@@ -197,6 +199,31 @@ EFFECT_HANDLERS: dict[EventType, callable] = {
 }
 
 
+def _target_name(session: Session, event_type: EventType, target_id: int) -> str:
+    """Resolve the human-readable name of the event target (product or category)."""
+    from app.persistence.models.product import ProductModel
+    from app.persistence.models.product_category import ProductCategoryModel
+
+    definition = get_definition(event_type)
+    model = ProductModel if definition.targets == "product" else ProductCategoryModel
+    row = session.get(model, target_id)
+    return row.name if row else f"#{target_id}"
+
+
+def _journal_message(event: Event, definition, target_name: str) -> str:
+    """Build the French journal message, e.g. '⚠ Embargo produit : Café — jusqu'au tick 24'."""
+    base = f"⚠ {definition.label_fr} : {target_name}"
+
+    if event.type in (EventType.PRODUCT_INFLATION, EventType.CATEGORY_INFLATION):
+        return f"{base} — prix ×{event.effect_value:.2f} jusqu'au tick {event.end_tick}"
+
+    if event.type in (EventType.PRODUCT_STOCK_DROP, EventType.CATEGORY_STOCK_DROP):
+        return f"{base} — stock -{event.effect_value * 100:.0f}%"
+
+    # Embargo / unavailability — blocking events, no numeric effect
+    return f"{base} — jusqu'au tick {event.end_tick}"
+
+
 def apply_event(
     session: Session,
     event_type: EventType,
@@ -212,11 +239,7 @@ def apply_event(
     definition = get_definition(event_type)
     log_event(
         session, tick_number, "warning",
-        f"⚠ Événement : {definition.description} "
-        f"(cible #{target_id}"
-        + (f", effet {event.effect_value:.2f}" if event.effect_value != 1.0 else "")
-        + (f", jusqu'au tick {event.end_tick}" if event.is_active else "")
-        + ")",
+        _journal_message(event, definition, _target_name(session, event_type, target_id)),
         run_id=run_id,
         event_type=event_type.value,
         target_id=target_id,

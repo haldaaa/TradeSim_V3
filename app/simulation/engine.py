@@ -13,11 +13,10 @@ Cycle:
   9. Emit structured logs + metrics
 """
 
-from datetime import datetime
-
 from sqlmodel import Session
 
 from app.domain.entities.tick import Tick
+from app.utils import utcnow
 from app.persistence.repositories.event_repo import EventRepository
 from app.persistence.repositories.tick_repo import TickRepository
 from app.simulation.actions import (
@@ -37,7 +36,7 @@ def run_tick(session: Session) -> Tick:
     """
     tick_number = simulation_state.increment_tick()
     run_id = simulation_state.current_run_id  # None before first Start
-    started_at = datetime.utcnow()
+    started_at = utcnow()
 
     event_repo = EventRepository(session)
     tick_repo = TickRepository(session)
@@ -78,7 +77,7 @@ def run_tick(session: Session) -> Tick:
         id=0,
         tick_number=tick_number,
         started_at=started_at,
-        ended_at=datetime.utcnow(),
+        ended_at=utcnow(),
         active_companies=len(company_repo.get_all(active_only=True)),
         active_suppliers=len(supplier_repo.get_all(active_only=True)),
         b2b_transactions=b2b_count,

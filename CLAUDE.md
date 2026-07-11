@@ -88,6 +88,21 @@ Budget cible : ~30-40 min de participation active de l'utilisateur par tâche.
 Les commandes à but pédagogique (git, docker...) sont exécutées par l'utilisateur
 lui-même, guidé pas à pas — pas par Claude.
 
+## Norme de suivi des évolutions (obligatoire)
+
+Chaque commit significatif doit être traçable. Avant tout commit :
+
+1. **CHANGELOG.md** : une entrée versionnée `[x.y.z] — Titre — AAAA-MM-JJ` avec les
+   rubriques utiles parmi : `Added` / `Changed` / `Fixed` / `Removed` / `Docs` / `Tests`.
+   C'est LE fichier de suivi — on doit pouvoir relire l'histoire du projet en le lisant seul.
+2. **docs/features.md** : mis à jour si une fonctionnalité apparaît, change ou disparaît
+   (c'est l'état courant ; le CHANGELOG est l'historique).
+3. **Versionnage** : correctifs/cohérence = patch (1.0.x), nouvelle fonctionnalité = minor (1.x.0).
+4. Le message de commit reprend la version : `v1.0.4 - Consistency pass: audit fixes`.
+
+Règle héritée de la spec : ne pas dupliquer les historiques — pas de fichier de suivi
+parallèle, tout passe par CHANGELOG.md + git log.
+
 ## Workflow obligatoire
 
 1. Lire ce fichier au démarrage de chaque session

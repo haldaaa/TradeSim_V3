@@ -21,6 +21,7 @@ class EventDefinition:
     is_ongoing: bool       # True = creates an active event record; False = immediate effect
     default_duration: int  # Ticks. Only used when is_ongoing=True.
     description: str
+    label_fr: str          # Short French label used in the UI journal
 
 
 # Registry — one entry per event type
@@ -31,6 +32,7 @@ EVENT_REGISTRY: dict[EventType, EventDefinition] = {
         is_ongoing=True,
         default_duration=5,
         description="Temporarily inflates the price of a single product",
+        label_fr="Inflation produit",
     ),
     EventType.CATEGORY_INFLATION: EventDefinition(
         event_type=EventType.CATEGORY_INFLATION,
@@ -38,6 +40,7 @@ EVENT_REGISTRY: dict[EventType, EventDefinition] = {
         is_ongoing=True,
         default_duration=5,
         description="Temporarily inflates the price of all products in a category",
+        label_fr="Inflation catégorie",
     ),
     EventType.PRODUCT_STOCK_DROP: EventDefinition(
         event_type=EventType.PRODUCT_STOCK_DROP,
@@ -45,6 +48,7 @@ EVENT_REGISTRY: dict[EventType, EventDefinition] = {
         is_ongoing=False,
         default_duration=0,
         description="Immediately reduces the stock of a product across all suppliers",
+        label_fr="Baisse de stock produit",
     ),
     EventType.CATEGORY_STOCK_DROP: EventDefinition(
         event_type=EventType.CATEGORY_STOCK_DROP,
@@ -52,6 +56,7 @@ EVENT_REGISTRY: dict[EventType, EventDefinition] = {
         is_ongoing=False,
         default_duration=0,
         description="Immediately reduces the stock of all products in a category",
+        label_fr="Baisse de stock catégorie",
     ),
     EventType.PRODUCT_EMBARGO: EventDefinition(
         event_type=EventType.PRODUCT_EMBARGO,
@@ -59,6 +64,7 @@ EVENT_REGISTRY: dict[EventType, EventDefinition] = {
         is_ongoing=True,
         default_duration=5,
         description="Blocks purchase of a single product for N ticks",
+        label_fr="Embargo produit",
     ),
     EventType.CATEGORY_EMBARGO: EventDefinition(
         event_type=EventType.CATEGORY_EMBARGO,
@@ -66,6 +72,7 @@ EVENT_REGISTRY: dict[EventType, EventDefinition] = {
         is_ongoing=True,
         default_duration=5,
         description="Blocks purchase of all products in a category for N ticks",
+        label_fr="Embargo catégorie",
     ),
     EventType.PRODUCT_UNAVAILABILITY: EventDefinition(
         event_type=EventType.PRODUCT_UNAVAILABILITY,
@@ -73,6 +80,7 @@ EVENT_REGISTRY: dict[EventType, EventDefinition] = {
         is_ongoing=True,
         default_duration=3,
         description="Makes a product unavailable for N ticks",
+        label_fr="Indisponibilité produit",
     ),
 }
 

@@ -1,5 +1,33 @@
 # CHANGELOG
 
+## [1.0.4] — Mise en cohérence (audit) — 2026-07-11
+
+### Fixed
+- `POST /api/simulation/start` renvoie 409 si la simulation est en pause (avant :
+  créait un nouveau run sans réinitialiser le tick ni les entités)
+- `PUT /api/config` : les paires min/max sont validées contre les valeurs **courantes** —
+  la faille « min > max en deux requêtes séparées » (qui faisait planter chaque tick) est fermée
+- Messages d'événements du journal UI en français avec le nom réel de la cible
+  (« ⚠ Embargo produit : Café — jusqu'au tick 24 » au lieu de la description anglaise brute)
+- Statut et journal ne montrent que la partie **en cours** : sans run actif, totaux à zéro
+  et journal vide (l'historique complet reste accessible via /api/transactions et /api/events)
+- `datetime.utcnow()` déprécié remplacé par un helper central `app/utils.py:utcnow()`
+  (UTC naïf, sémantique identique) — 16 usages dans 10 fichiers
+
+### Removed
+- `simulation_autostart` : paramètre mort (jamais lu) — l'arbitrage de `docs/notes.md`
+  est « démarrage manuel uniquement »
+- `new_product_spawn_probability` + `randomizer.should_spawn_product()` : la création
+  dynamique de produits n'a jamais été câblée — reportée en évolution future
+
+### Docs
+- `simulation-rules.md` : contradiction interne corrigée (le restock n'est pas randomisé),
+  paramètres morts retirés, choix de verbosité du journal B2C documenté
+- `features.md` : correction (la création dynamique ne couvre pas les produits)
+
+### Tests
+- +2 tests : Start-pendant-Pause → 409, validation config incrémentale → 422 (53 au total)
+
 ## [1.0.3] — README vitrine + inventaire des fonctionnalités — 2026-07-10
 
 ### Added

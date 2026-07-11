@@ -48,7 +48,9 @@ Le moteur V1 doit être séquentiel, simple, lisible et prévisible dans sa stru
 
 ## Randomisation
 
-Intervient pour : ravitaillement fournisseurs, décision d'achat, quantité achetée, création d'entités, déclenchement des événements, intensité de certains effets.
+Intervient pour : décision d'achat, quantité achetée, création d'entités, déclenchement des événements, intensité de certains effets.
+
+> Le ravitaillement des fournisseurs n'est **pas** randomisé : il est systématique à chaque tick (voir section Fournisseurs).
 
 Le système doit rester paramétrable sans devenir complexe.
 
@@ -61,7 +63,8 @@ Le système doit rester paramétrable sans devenir complexe.
 | Paramètre | Défaut | Description |
 |---|---|---|
 | `tick_duration_seconds` | `3` | Durée réelle d'un tick en secondes |
-| `simulation_autostart` | `false` | Démarrage automatique au lancement |
+
+> Le démarrage est **manuel uniquement** (bouton Start) — arbitrage de `docs/notes.md`.
 
 ### Fournisseurs
 
@@ -97,7 +100,9 @@ Le système doit rester paramétrable sans devenir complexe.
 
 ## Création dynamique d'entités
 
-Autorisée dès la V1 pour : nouvelles entreprises, nouveaux fournisseurs, nouveaux produits.
+Implémentée en V1 pour : nouvelles entreprises et nouveaux fournisseurs.
+La création dynamique de **produits** est une évolution future (elle exigerait un flag
+`is_seed` sur les produits, une migration et une sémantique de reset au Stop).
 
 Règles : utiliser des dictionnaires/listes simples pour les noms, contraintes explicites, journaliser toute création, tester la logique de création, éviter tout équilibrage complexe en V1.
 
@@ -106,7 +111,6 @@ Règles : utiliser des dictionnaires/listes simples pour les noms, contraintes e
 | `dynamic_entity_creation_enabled` | `true` | Active/désactive la création dynamique |
 | `new_company_spawn_probability` | `0.05` | Probabilité par tick (5%) |
 | `new_supplier_spawn_probability` | `0.03` | Probabilité par tick (3%) |
-| `new_product_spawn_probability` | `0.02` | Probabilité par tick (2%) |
 | `new_company_budget_min` | `500` | Budget initial d'une nouvelle entreprise |
 | `new_company_budget_max` | `2000` | |
 | `new_supplier_stock_min` | `30` | Stock initial d'un nouveau fournisseur |
@@ -197,6 +201,14 @@ Ne pas dupliquer les historiques inutilement. Reconstruire à partir des relatio
 Une seule table `Transaction` avec un champ `type` :
 - `B2B` : fournisseur → entreprise (achat de stock)
 - `B2C` : entreprise → marché client (vente, génère du revenu)
+
+### Journal UI — choix de verbosité
+
+Le journal lisible (table `simulation_logs`, affiché dans le dashboard) détaille chaque
+achat B2B, mais **pas** chaque vente B2C : le marché client génère des dizaines de ventes
+par tick, qui noieraient le journal. Les ventes B2C apparaissent dans le résumé de tick
+(« N ventes clients ») et restent intégralement tracées dans la table `transactions`
+et les logs JSON (`tradesim.transaction.b2c`).
 
 ---
 

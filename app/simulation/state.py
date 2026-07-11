@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 
 from app.domain.enums import SimulationStatus
+from app.utils import utcnow
 
 
 @dataclass
@@ -23,13 +24,13 @@ class SimulationState:
         if self.status in (SimulationStatus.IDLE, SimulationStatus.STOPPED):
             self.current_tick = 0
         self.status = SimulationStatus.RUNNING
-        self.started_at = datetime.utcnow()
+        self.started_at = utcnow()
         self.paused_at = None
 
     def pause(self) -> None:
         if self.status == SimulationStatus.RUNNING:
             self.status = SimulationStatus.PAUSED
-            self.paused_at = datetime.utcnow()
+            self.paused_at = utcnow()
 
     def resume(self) -> None:
         if self.status == SimulationStatus.PAUSED:

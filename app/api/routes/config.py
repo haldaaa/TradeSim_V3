@@ -1,9 +1,31 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 
 from app.api.schemas.simulation import ConfigResponse, ConfigUpdateRequest
 from app.config.settings import settings
 
 router = APIRouter(prefix="/config", tags=["config"])
+
+# Min/max pairs that must stay coherent even when only ONE bound is updated.
+# The schema validator only catches min > max when both fields are in the same
+# request — here we check the requested value against the CURRENT settings.
+_BOUND_PAIRS = [
+    ("customer_consumption_rate_min", "customer_consumption_rate_max"),
+    ("company_purchase_quantity_min", "company_purchase_quantity_max"),
+    ("inflation_factor_min", "inflation_factor_max"),
+    ("stock_drop_rate_min", "stock_drop_rate_max"),
+]
+
+
+def _validate_against_current(updates: dict) -> None:
+    """Reject a partial update that would leave min > max in settings."""
+    for min_field, max_field in _BOUND_PAIRS:
+        new_min = updates.get(min_field, getattr(settings, min_field))
+        new_max = updates.get(max_field, getattr(settings, max_field))
+        if new_min > new_max:
+            raise HTTPException(
+                status_code=422,
+                detail=f"{min_field} ({new_min}) must be <= {max_field} ({new_max})",
+            )
 
 
 @router.get("", response_model=ConfigResponse)
@@ -52,7 +74,10 @@ def update_config(body: ConfigUpdateRequest):
     Update simulation parameters at runtime (in-memory only — not persisted to .env).
     Changes take effect on the next tick.
     """
-    for field, value in body.model_dump(exclude_none=True).items():
+    updates = body.model_dump(exclude_none=True)
+    _validate_against_current(updates)
+
+    for field, value in updates.items():
         if hasattr(settings, field):
             object.__setattr__(settings, field, value)
 

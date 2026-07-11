@@ -1,4 +1,6 @@
 from datetime import datetime
+
+from app.utils import utcnow
 from typing import Optional
 
 from sqlmodel import Session, select
@@ -23,7 +25,7 @@ class SimulationRunRepository:
         run = self.session.get(SimulationRunModel, run_id)
         if run is None:
             return None
-        run.stopped_at = datetime.utcnow()
+        run.stopped_at = utcnow()
         run.tick_count = tick_count
         self.session.add(run)
         self.session.commit()

@@ -1,4 +1,6 @@
 from datetime import datetime
+
+from app.utils import utcnow
 from typing import Optional
 
 from sqlmodel import Field, SQLModel
@@ -17,7 +19,7 @@ class EventModel(SQLModel, table=True):
     start_tick: int = Field(index=True)
     end_tick: int
     is_active: bool = Field(default=True)
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=utcnow)
     run_id: Optional[int] = Field(default=None, foreign_key="simulation_runs.id", index=True)
 
     def to_domain(self) -> Event:

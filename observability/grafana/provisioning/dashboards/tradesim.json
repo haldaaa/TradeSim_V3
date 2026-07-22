@@ -1,0 +1,75 @@
+{
+  "uid": "tradesim",
+  "title": "TradeSim",
+  "timezone": "browser",
+  "refresh": "5s",
+  "schemaVersion": 39,
+  "editable": true,
+  "time": { "from": "now-15m", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "text",
+      "title": "📝 Exercice formation — remplir les requêtes PromQL",
+      "gridPos": { "h": 5, "w": 24, "x": 0, "y": 0 },
+      "options": {
+        "mode": "markdown",
+        "content": "**Chaque panneau ci-dessous a un titre mais pas de requête.** Édite un panneau (menu ⋮ → Edit), écris la requête PromQL, Apply.\n\n**Indices** — métriques disponibles : `tradesim_ticks_total`, `tradesim_b2b_transactions_total`, `tradesim_b2c_transactions_total`, `tradesim_events_triggered_total`, `tradesim_bankruptcies_total` (compteurs) · `tradesim_active_companies`, `tradesim_active_suppliers` (gauges)\n\n1. **Par minute** = `rate(<compteur>[1m]) * 60` — la pente du compteur, pas sa valeur brute\n2. **Gauges** (entreprises/fournisseurs actifs) : la métrique brute suffit — demande-toi pourquoi un `rate()` n'aurait aucun sens ici\n3. **Faillites** : le compteur brut convient (total cumulé depuis le démarrage)\n\n⚠️ Lance une simulation (http://localhost:8000 → Start) sinon les courbes resteront plates !"
+      }
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Ventes clients par minute (B2C)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 5 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "refId": "A", "expr": "" }],
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] }
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Achats fournisseurs par minute (B2B)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 5 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "refId": "A", "expr": "" }],
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Entreprises actives",
+      "gridPos": { "h": 6, "w": 6, "x": 0, "y": 13 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "refId": "A", "expr": "" }],
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Fournisseurs actifs",
+      "gridPos": { "h": 6, "w": 6, "x": 6, "y": 13 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "refId": "A", "expr": "" }],
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Faillites (cumul)",
+      "gridPos": { "h": 6, "w": 6, "x": 12, "y": 13 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "refId": "A", "expr": "" }],
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Événements déclenchés par minute",
+      "gridPos": { "h": 6, "w": 6, "x": 18, "y": 13 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "refId": "A", "expr": "" }],
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] }
+    }
+  ]
+}

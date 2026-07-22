@@ -9,6 +9,9 @@ Questions séchées, à revoir en début de session suivante :
 - **2026-07-11 — Dates naïves vs aware** : pourquoi `datetime.now(UTC)` ne remplace pas
   directement `datetime.utcnow()` (fuseau porté par l'objet, incompatibilité de comparaison,
   rôle du helper `app/utils.py:utcnow()`)
+- **2026-07-12 — Réseau Docker Compose** : chaque conteneur a son propre `localhost` ;
+  les services d'un même compose se joignent par leur nom de service (`app:8000`, `db:5432`) ;
+  depuis l'hôte on passe par les ports publiés (`localhost:3000`)
 
 ## Phase actuelle
 

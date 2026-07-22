@@ -52,8 +52,12 @@ async function pollLogs() {
     newLogs.forEach(log => {
       const el = document.createElement('div');
       el.className = `log-entry log-${log.level}`;
+      // Chip par type : événement (warning/error) vs transaction courante
+      const isEvent = log.level === 'warning' || log.level === 'error';
+      const chip = isEvent ? '<span class="log-chip chip-event">⚠ Événement</span>' : '';
       el.innerHTML = `
         <span class="log-tick">#${log.tick_number}</span>
+        ${chip}
         <span class="log-msg">${escapeHtml(log.message)}</span>
       `;
       container.prepend(el);

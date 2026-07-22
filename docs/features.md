@@ -43,8 +43,11 @@
 - Documentation interactive `/docs` (OpenAPI)
 
 ### Interface web
-- Dashboard : état, tick courant, stats, journal métier en français (polling 3 s), contrôles
+- Identité visuelle « Vitamines » (depuis 1.1.0) : claire, moderne, cartes pastel et arrondies
+- Dashboard : bandeau statut (badge à pastille) + tick + contrôles, 4 cartes statistiques
+  pastel, journal métier en français (polling 3 s) avec chip « ⚠ Événement » sur les alertes
 - Page configuration : tous les paramètres modifiables à chaud, groupés par domaine
+- Thème clair unique (choix assumé), focus clavier visible, animations réduites respectées
 
 ### Logs et observabilité
 - Logs JSON structurés (structlog) : loggers `tech` et `business` séparés

@@ -1,0 +1,15 @@
+# Grafana provisioning — dashboard provider
+# Loads every .json dashboard found in this folder at startup.
+
+apiVersion: 1
+
+providers:
+  - name: "TradeSim"
+    orgId: 1
+    folder: ""
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 10
+    allowUiUpdates: true
+    options:
+      path: /etc/grafana/provisioning/dashboards

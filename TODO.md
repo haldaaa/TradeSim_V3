@@ -114,7 +114,22 @@
 - [ ] Dashboard TradeSim — requêtes PromQL écrites par l'utilisateur (exercice formation)
 - [ ] README/doc mis à jour
 
-## Phase 14 — VictoriaMetrics (après la 13)
+## Phase 13-bis — Métriques métier (validée le 2026-07-12, après l'exercice PromQL)
+
+Enrichir `/metrics` avec l'économie du marché (aujourd'hui : seulement des volumes d'activité).
+Familles retenues (liste complète discutée en session du 2026-07-12) :
+
+- [ ] Argent : `b2c_revenue_eur_total`, `b2b_spending_eur_total`, `company_budget_eur` (gauge), budget moyen
+- [ ] Prix : `product_price_eur{product=...}` (gauge par produit), indice global des prix, produits sous inflation
+- [ ] Stocks : stock fournisseurs par catégorie, inventaire entreprises, produits en rupture
+- [ ] Événements fins : `events_triggered_total{type=...}` (labels par type), événements actifs par type,
+      `purchases_blocked_total{reason=embargo|budget|stock}`
+- [ ] Dynamique : spawns cumulés (entreprises/fournisseurs), unités vendues (vs nb transactions)
+- [ ] Moteur : durée réelle d'un tick (ms)
+
+Concepts formation associés : labels/cardinalité, counter vs gauge, `sum by (...)`.
+
+## Phase 14 — VictoriaMetrics (après la 13 et la 13-bis)
 
 - [ ] Service VictoriaMetrics en stockage longue durée derrière Prometheus (remote_write)
 - [ ] Datasource Grafana VictoriaMetrics — comparaison des deux sources

@@ -1,0 +1,14 @@
+# Grafana provisioning — datasource
+# Auto-configured at first start: Grafana queries Prometheus at this URL
+# (service name on the compose network, not localhost).
+
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: true

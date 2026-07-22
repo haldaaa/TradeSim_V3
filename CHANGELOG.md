@@ -1,5 +1,23 @@
 # CHANGELOG
 
+## [1.1.0] — Refonte de l'interface « Vitamines » — 2026-07-22
+
+### Changed
+- Refonte visuelle complète de l'UI web (dashboard + configuration) : identité claire
+  et moderne « Vitamines » — fond chaud `#FBFAF7`, 4 cartes statistiques pastel
+  (pêche/menthe/ciel/lilas), badges de statut à pastille, cartes arrondies, ombres douces
+- `app/web/static/css/style.css` : réécriture complète, palette pilotée par tokens CSS,
+  focus clavier visible, `prefers-reduced-motion` respecté
+- `app/web/templates/index.html` : bandeau simulation compact (statut + tick + contrôles),
+  grille de 4 cartes pastel, journal épuré (IDs de polling préservés)
+- `app/web/static/js/poll.js` : chip « ⚠ Événement » sur les lignes d'événement du journal
+- Captures d'écran `docs/img/` régénérées
+
+### Notes
+- Choix assumé : thème clair unique (pas de bascule sombre auto) — l'identité est lumineuse
+  par nature ; répond à la demande d'un rendu clair/gai
+- Aucun changement fonctionnel : refonte purement présentationnelle, API et moteur inchangés
+
 ## [1.0.4] — Mise en cohérence (audit) — 2026-07-11
 
 ### Fixed

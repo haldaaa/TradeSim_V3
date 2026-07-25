@@ -9,67 +9,260 @@
   "panels": [
     {
       "id": 1,
-      "type": "text",
-      "title": "📝 Exercice formation — remplir les requêtes PromQL",
-      "gridPos": { "h": 5, "w": 24, "x": 0, "y": 0 },
+      "type": "stat",
+      "title": "Entreprises actives",
+      "gridPos": { "h": 6, "w": 6, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "tradesim_active_companies", "legendFormat": "Entreprises" }
+      ],
       "options": {
-        "mode": "markdown",
-        "content": "**Chaque panneau ci-dessous a un titre mais pas de requête.** Édite un panneau (menu ⋮ → Edit), écris la requête PromQL, Apply.\n\n**Indices** — métriques disponibles : `tradesim_ticks_total`, `tradesim_b2b_transactions_total`, `tradesim_b2c_transactions_total`, `tradesim_events_triggered_total`, `tradesim_bankruptcies_total` (compteurs) · `tradesim_active_companies`, `tradesim_active_suppliers` (gauges)\n\n1. **Par minute** = `rate(<compteur>[1m]) * 60` — la pente du compteur, pas sa valeur brute\n2. **Gauges** (entreprises/fournisseurs actifs) : la métrique brute suffit — demande-toi pourquoi un `rate()` n'aurait aucun sens ici\n3. **Faillites** : le compteur brut convient (total cumulé depuis le démarrage)\n\n⚠️ Lance une simulation (http://localhost:8000 → Start) sinon les courbes resteront plates !"
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "graphMode": "area",
+        "colorMode": "value",
+        "textMode": "auto",
+        "justifyMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": { "mode": "fixed", "fixedColor": "#F97316" }
+        },
+        "overrides": []
       }
     },
     {
       "id": 2,
-      "type": "timeseries",
-      "title": "Ventes clients par minute (B2C)",
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 5 },
+      "type": "stat",
+      "title": "Fournisseurs actifs",
+      "gridPos": { "h": 6, "w": 6, "x": 6, "y": 0 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "targets": [{ "refId": "A", "expr": "" }],
-      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] }
+      "targets": [
+        { "refId": "A", "expr": "tradesim_active_suppliers", "legendFormat": "Fournisseurs" }
+      ],
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "graphMode": "area",
+        "colorMode": "value",
+        "textMode": "auto",
+        "justifyMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": { "mode": "fixed", "fixedColor": "#10B981" }
+        },
+        "overrides": []
+      }
     },
     {
       "id": 3,
-      "type": "timeseries",
-      "title": "Achats fournisseurs par minute (B2B)",
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 5 },
+      "type": "stat",
+      "title": "Transactions totales (B2B + B2C)",
+      "gridPos": { "h": 6, "w": 6, "x": 12, "y": 0 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "targets": [{ "refId": "A", "expr": "" }],
-      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] }
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "tradesim_b2b_transactions_total + tradesim_b2c_transactions_total",
+          "legendFormat": "Transactions"
+        }
+      ],
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "graphMode": "area",
+        "colorMode": "value",
+        "textMode": "auto",
+        "justifyMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": { "mode": "fixed", "fixedColor": "#0EA5E9" }
+        },
+        "overrides": []
+      }
     },
     {
       "id": 4,
       "type": "stat",
-      "title": "Entreprises actives",
-      "gridPos": { "h": 6, "w": 6, "x": 0, "y": 13 },
+      "title": "Faillites (cumul)",
+      "gridPos": { "h": 6, "w": 6, "x": 18, "y": 0 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "targets": [{ "refId": "A", "expr": "" }],
-      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] }
+      "targets": [
+        { "refId": "A", "expr": "tradesim_bankruptcies_total", "legendFormat": "Faillites" }
+      ],
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "auto",
+        "justifyMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": { "mode": "fixed", "fixedColor": "#EF4444" }
+        },
+        "overrides": []
+      }
     },
     {
       "id": 5,
-      "type": "stat",
-      "title": "Fournisseurs actifs",
-      "gridPos": { "h": 6, "w": 6, "x": 6, "y": 13 },
+      "type": "timeseries",
+      "title": "Transactions par minute",
+      "description": "Débit du marché : rate() transforme les compteurs cumulés en vitesse (par seconde), ×60 pour une lecture par minute.",
+      "gridPos": { "h": 9, "w": 16, "x": 0, "y": 6 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "targets": [{ "refId": "A", "expr": "" }],
-      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] }
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(tradesim_b2c_transactions_total[1m]) * 60",
+          "legendFormat": "Ventes clients (B2C)"
+        },
+        {
+          "refId": "B",
+          "expr": "rate(tradesim_b2b_transactions_total[1m]) * 60",
+          "legendFormat": "Achats fournisseurs (B2B)"
+        }
+      ],
+      "options": {
+        "legend": { "displayMode": "table", "placement": "bottom", "showLegend": true, "calcs": ["mean", "max", "lastNotNull"] },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 14,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "Ventes clients (B2C)" },
+            "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#0EA5E9" } }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Achats fournisseurs (B2B)" },
+            "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#10B981" } }]
+          }
+        ]
+      }
     },
     {
       "id": 6,
-      "type": "stat",
-      "title": "Faillites (cumul)",
-      "gridPos": { "h": 6, "w": 6, "x": 12, "y": 13 },
+      "type": "timeseries",
+      "title": "Événements déclenchés par minute",
+      "description": "Inflations, embargos, baisses de stock, indisponibilités — tous types confondus (le détail par type arrive avec les métriques métier).",
+      "gridPos": { "h": 9, "w": 8, "x": 16, "y": 6 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "targets": [{ "refId": "A", "expr": "" }],
-      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] }
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(tradesim_events_triggered_total[1m]) * 60",
+          "legendFormat": "Événements / min"
+        }
+      ],
+      "options": {
+        "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "single", "sort": "none" }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": { "mode": "fixed", "fixedColor": "#8B5CF6" },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 14,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      }
     },
     {
       "id": 7,
       "type": "timeseries",
-      "title": "Événements déclenchés par minute",
-      "gridPos": { "h": 6, "w": 6, "x": 18, "y": 13 },
+      "title": "Cadence du moteur — ticks par minute",
+      "description": "Sanité du moteur : avec un tick de 3 s, la cadence attendue est ~20 ticks/min. Une chute = moteur en pause ou en difficulté.",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 15 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "targets": [{ "refId": "A", "expr": "" }],
-      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] }
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(tradesim_ticks_total[1m]) * 60",
+          "legendFormat": "Ticks / min"
+        }
+      ],
+      "options": {
+        "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "single", "sort": "none" }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": { "mode": "fixed", "fixedColor": "#78716C" },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Faillites cumulées",
+      "description": "Compteur brut en escalier : chaque marche est une faillite. Se remet à zéro à chaque Stop de simulation.",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 15 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "tradesim_bankruptcies_total",
+          "legendFormat": "Faillites"
+        }
+      ],
+      "options": {
+        "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "single", "sort": "none" }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": { "mode": "fixed", "fixedColor": "#EF4444" },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "stepAfter",
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      }
     }
   ]
 }

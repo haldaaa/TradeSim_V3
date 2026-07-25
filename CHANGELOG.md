@@ -1,5 +1,36 @@
 # CHANGELOG
 
+## [1.3.0] — Page « Règles du jeu » + vitrine Grafana — 2026-07-22
+
+### Added
+- Page `/rules` dans le site (lien « Règles » dans la navigation) : toutes les règles de la
+  simulation expliquées — cycle du tick, fournisseurs, entreprises, marché client, prix,
+  les 7 événements, création dynamique, parties — chacune avec ses paramètres (valeurs par
+  défaut) et le fichier source où vit sa logique
+- `docs/img/grafana.png` : capture du dashboard Grafana en conditions réelles
+- README : capture Grafana dans la section Observability + renvoi sous le hero
+
+### Changed
+- `app/web/routes/pages.py` : route `/rules` (aucune logique métier, conforme au dogme)
+- `style.css` : styles de la page règles (pastilles, chips fichiers, tables de paramètres)
+
+## [1.2.0] — Phase 13 : Prometheus + Grafana — 2026-07-22
+
+### Added
+- Stack d'observabilité dans docker-compose : services `prometheus` (v3.0.1, scrape de
+  `app:8000/metrics` toutes les 5 s, port 9090) et `grafana` (11.4.0, port 3000, admin/admin)
+- `observability/prometheus/prometheus.yml` : configuration de scrape
+- Provisioning Grafana as-code : datasource Prometheus (uid `prometheus`) + dashboard
+  `TradeSim` chargés automatiquement au démarrage, rechargés toutes les 10 s
+- Dashboard TradeSim (8 panneaux, couleurs assorties à l'identité Vitamines) :
+  4 stats (entreprises, fournisseurs, transactions totales, faillites),
+  transactions/min B2B+B2C, événements/min, cadence moteur (ticks/min), faillites cumulées
+- Volumes persistants `prometheus_data` et `grafana_data`
+
+### Verified
+- Cible Prometheus `tradesim` UP ; les 8 requêtes PromQL renvoient des données réelles
+  (ex. 17,8 ticks/min mesurés vs 20 théoriques — le dashboard révèle la latence du moteur)
+
 ## [1.1.0] — Refonte de l'interface « Vitamines » — 2026-07-22
 
 ### Changed

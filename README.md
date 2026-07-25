@@ -14,6 +14,8 @@ The simulation itself is deliberately simple. The point of the project is everyt
 
 ![Dashboard](docs/img/dashboard.png)
 
+*...and every metric it produces, live in Grafana (provisioned automatically — see [Observability](#observability)).*
+
 ## Features
 
 - **Tick-based engine** — asyncio loop, one tick every 3 s (configurable), deterministic 8-step cycle
@@ -99,8 +101,14 @@ The app is built to be observed:
    "level": "info", "timestamp": "2026-07-09T21:33:19.500213Z"}
   ```
 - **Journal** — business events are also written to a DB table and rendered in the dashboard
+- **Prometheus + Grafana** — included in the compose stack: Prometheus scrapes `/metrics` every 5s,
+  and a provisioned-as-code Grafana dashboard (market activity, engine cadence, bankruptcies)
+  is ready at http://localhost:3000 (admin/admin) — zero manual setup
 
-Next on the roadmap: a Prometheus + Grafana stack (then VictoriaMetrics) wired into the compose file.
+![Grafana dashboard](docs/img/grafana.png)
+*Grafana dashboard provisioned as code — market activity, engine cadence and bankruptcies, live.*
+
+Next on the roadmap: richer business metrics (money flow, prices, stocks), then VictoriaMetrics for long-term storage.
 
 ## Architecture
 
@@ -153,7 +161,8 @@ pytest --cov=app tests/
 
 - [x] V1 — engine, events, API, dashboard, tests, metrics *(2026-04)*
 - [x] Docker packaging — one-command launch *(2026-07)*
-- [ ] Prometheus + Grafana (metrics visualization)
+- [x] Prometheus + Grafana (metrics visualization, dashboard provisioned as code) *(2026-07)*
+- [ ] Business metrics — money flow, prices, stocks, per-event-type labels
 - [ ] VictoriaMetrics (long-term metrics storage)
 - Open sandbox — future candidates: Kafka, Kubernetes, MLOps on generated data…
 

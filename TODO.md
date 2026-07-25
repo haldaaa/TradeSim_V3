@@ -107,12 +107,14 @@
 - [x] .gitignore + .dockerignore (préparation push GitHub)
 - [x] README : démarrage rapide Docker (instructions datées)
 
-## Phase 13 — Prometheus + Grafana (validée le 2026-07-10, mode formation)
+## Phase 13 — Prometheus + Grafana ✅ (2026-07-22)
 
-- [ ] Service Prometheus dans docker-compose (scrape de GET /metrics)
-- [ ] Service Grafana pré-provisionné (datasource Prometheus)
-- [ ] Dashboard TradeSim — requêtes PromQL écrites par l'utilisateur (exercice formation)
-- [ ] README/doc mis à jour
+- [x] Service Prometheus dans docker-compose (scrape de GET /metrics, 5 s)
+- [x] Service Grafana pré-provisionné (datasource Prometheus + dashboard as-code)
+- [x] Dashboard TradeSim complet — 8 panneaux, requêtes vérifiées sur données réelles
+      (l'exercice PromQL utilisateur a été remplacé par un tuto — concepts couverts :
+      counter vs gauge, rate(), fenêtres, provisioning as-code)
+- [x] README/doc mis à jour (CHANGELOG 1.2.0, features.md)
 
 ## Phase 13-bis — Métriques métier (validée le 2026-07-12, après l'exercice PromQL)
 

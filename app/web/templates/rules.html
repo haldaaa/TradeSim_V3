@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+{% block title %}TradeSim — Règles du jeu{% endblock %}
+
+{% block content %}
+<div class="rules-page">
+
+  <section class="card rules-intro">
+    <h2>Règles du jeu</h2>
+    <p>
+      TradeSim simule un marché en boucle fermée : des <strong>fournisseurs</strong> produisent du stock,
+      des <strong>entreprises</strong> l'achètent (B2B), un <strong>marché client</strong> abstrait le consomme (B2C),
+      et des <strong>événements</strong> aléatoires perturbent prix et stocks. Le temps avance par
+      <strong>ticks</strong> — toutes les décisions se rejouent à chaque tick.
+    </p>
+    <p class="note">
+      Chaque règle liste ses paramètres (valeurs par défaut) et le fichier où vit sa logique.
+      Presque tout est modifiable à chaud depuis la page <a href="/config">Configuration</a>.
+    </p>
+  </section>
+
+  <!-- ══════════ CYCLE ══════════ -->
+  <section class="card rule-card">
+    <div class="rule-head">
+      <span class="rule-dot dot-peach"></span>
+      <h3>Le cycle d'un tick</h3>
+      <span class="file-chip">app/simulation/engine.py</span>
+    </div>
+    <p>Un tick est une unité de temps logique (3 secondes réelles par défaut). À chaque tick, le moteur déroule toujours les mêmes étapes, dans le même ordre :</p>
+    <ol class="steps">
+      <li>Ravitaillement automatique des fournisseurs</li>
+      <li>Décisions d'achat des entreprises <span class="muted">(B2B)</span></li>
+      <li>Consommation du marché client <span class="muted">(B2C)</span></li>
+      <li>Déclenchement éventuel d'événements</li>
+      <li>Expiration des événements arrivés à terme</li>
+      <li>Contrôle des faillites</li>
+      <li>Création éventuelle de nouvelles entités</li>
+      <li>Journalisation : logs, métriques, état du tick</li>
+    </ol>
+    <table class="param-table">
+      <tr><th>Paramètre</th><th>Défaut</th><th>Rôle</th></tr>
+      <tr><td><code>tick_duration_seconds</code></td><td>3</td><td>Durée réelle d'un tick</td></tr>
+    </table>
+  </section>
+
+  <!-- ══════════ FOURNISSEURS ══════════ -->
+  <section class="card rule-card">
+    <div class="rule-head">
+      <span class="rule-dot dot-mint"></span>
+      <h3>Fournisseurs</h3>
+      <span class="file-chip">app/simulation/actions.py</span>
+      <span class="file-chip">app/persistence/seed.py</span>
+    </div>
+    <p>
+      Chaque fournisseur est <strong>spécialisé dans une catégorie</strong> (un fournisseur Alimentation ne vend
+      que Café, Farine, Huile, Sucre). À chaque tick, tous les fournisseurs actifs se rechargent
+      <strong>automatiquement</strong> — pas de hasard ici : +30&nbsp;% du stock maximum sur chaque produit
+      de leur catégorie, plafonné au stock max.
+    </p>
+    <table class="param-table">
+      <tr><th>Paramètre</th><th>Défaut</th><th>Rôle</th></tr>
+      <tr><td><code>initial_supplier_count</code></td><td>5</td><td>Fournisseurs créés au seed (2 Alimentation, 2 Électronique, 1 Vêtements)</td></tr>
+      <tr><td><code>supplier_restock_rate</code></td><td>0.3</td><td>Fraction du stock max ajoutée à chaque tick</td></tr>
+      <tr><td><code>supplier_stock_max</code></td><td>500</td><td>Capacité maximale par produit</td></tr>
+      <tr><td><code>supplier_initial_stock_min</code> / <code>max</code></td><td>50 / 200</td><td>Stock initial tiré au hasard dans cette fourchette</td></tr>
+    </table>
+  </section>
+
+  <!-- ══════════ ENTREPRISES ══════════ -->
+  <section class="card rule-card">
+    <div class="rule-head">
+      <span class="rule-dot dot-sky"></span>
+      <h3>Entreprises</h3>
+      <span class="file-chip">app/simulation/actions.py</span>
+      <span class="file-chip">app/domain/rules.py</span>
+    </div>
+    <p>
+      À chaque tick, chaque entreprise active lance les dés : elle achète avec une probabilité de 60&nbsp;%.
+      Si elle achète, elle choisit 1 à 3 produits au hasard et une quantité aléatoire de chacun.
+      Un achat n'aboutit que si <strong>quatre invariants</strong> tiennent : budget suffisant, stock disponible
+      chez un fournisseur, inventaire non plein, produit non bloqué par un événement.
+    </p>
+    <p>
+      Chaque entreprise naît avec une <strong>marge fixe</strong> (5–40&nbsp;%, tirée une fois pour toutes) qu'elle
+      applique en revendant au marché client. Si son budget passe sous le seuil de faillite,
+      elle devient <strong>inactive</strong> — définitivement pour cette partie.
+    </p>
+    <table class="param-table">
+      <tr><th>Paramètre</th><th>Défaut</th><th>Rôle</th></tr>
+      <tr><td><code>initial_company_count</code></td><td>8</td><td>Entreprises créées au seed</td></tr>
+      <tr><td><code>company_initial_budget_min</code> / <code>max</code></td><td>1 000 / 5 000 €</td><td>Budget de départ aléatoire</td></tr>
+      <tr><td><code>company_purchase_probability</code></td><td>0.6</td><td>Chance d'acheter à chaque tick</td></tr>
+      <tr><td><code>company_purchase_quantity_min</code> / <code>max</code></td><td>1 / 20</td><td>Unités par produit acheté</td></tr>
+      <tr><td><code>company_purchase_products_max</code></td><td>3</td><td>Produits différents max par tick</td></tr>
+      <tr><td><code>company_inventory_max</code></td><td>300</td><td>Capacité totale d'inventaire</td></tr>
+      <tr><td><code>company_margin_min</code> / <code>max</code></td><td>0.05 / 0.40</td><td>Marge de revente, fixée à la création</td></tr>
+      <tr><td><code>company_bankruptcy_threshold</code></td><td>100 €</td><td>Budget sous lequel l'entreprise fait faillite</td></tr>
+    </table>
+  </section>
+
+  <!-- ══════════ MARCHÉ CLIENT ══════════ -->
+  <section class="card rule-card">
+    <div class="rule-head">
+      <span class="rule-dot dot-lilac"></span>
+      <h3>Marché client</h3>
+      <span class="file-chip">app/simulation/actions.py</span>
+    </div>
+    <p>
+      Pas de clients individuels : une <strong>masse abstraite</strong> consomme à chaque tick entre 5 et 20&nbsp;%
+      (taux tiré au hasard) de tout ce que les entreprises ont en stock, produit par produit,
+      répartie <strong>proportionnellement</strong> entre les entreprises qui en détiennent.
+      C'est la source de revenus des entreprises&nbsp;: prix effectif × (1 + marge).
+    </p>
+    <table class="param-table">
+      <tr><th>Paramètre</th><th>Défaut</th><th>Rôle</th></tr>
+      <tr><td><code>customer_consumption_rate_min</code> / <code>max</code></td><td>0.05 / 0.20</td><td>Fourchette du taux de consommation par tick</td></tr>
+    </table>
+  </section>
+
+  <!-- ══════════ PRIX ══════════ -->
+  <section class="card rule-card">
+    <div class="rule-head">
+      <span class="rule-dot dot-peach"></span>
+      <h3>Prix</h3>
+      <span class="file-chip">app/domain/rules.py</span>
+      <span class="file-chip">app/persistence/seed.py</span>
+    </div>
+    <p>
+      Chaque produit a un <strong>prix de base fixe</strong> défini au seed (Café 8&nbsp;€, Smartphone 400&nbsp;€, Jean 60&nbsp;€…).
+      Pas de moteur offre/demande : seuls les <strong>événements d'inflation</strong> font bouger les prix, temporairement.
+      Si plusieurs inflations touchent un même produit (produit + catégorie), <strong>la plus forte gagne</strong>.
+      Le prix enregistré sur une transaction est toujours le prix <strong>actif au moment de l'échange</strong> —
+      jamais recalculé après coup.
+    </p>
+  </section>
+
+  <!-- ══════════ ÉVÉNEMENTS ══════════ -->
+  <section class="card rule-card">
+    <div class="rule-head">
+      <span class="rule-dot dot-red"></span>
+      <h3>Les 7 événements</h3>
+      <span class="file-chip">app/events/definitions.py</span>
+      <span class="file-chip">app/events/trigger.py</span>
+      <span class="file-chip">app/events/effects.py</span>
+    </div>
+    <p>
+      À chaque tick, chaque type d'événement <strong>activé</strong> lance ses propres dés. Le nombre d'événements
+      actifs simultanément est plafonné. Deux familles&nbsp;: les effets <strong>durables</strong> (inflation, embargo,
+      indisponibilité — actifs N ticks puis retour à la normale) et les effets <strong>immédiats</strong>
+      (baisse de stock — le stock est réduit une fois, point).
+    </p>
+    <table class="param-table events">
+      <tr><th>Événement</th><th>Effet</th><th>Durée</th><th>Proba / tick</th></tr>
+      <tr><td>Inflation produit</td><td>Prix × 1.1 à 1.5</td><td>5 ticks</td><td>10 %</td></tr>
+      <tr><td>Inflation catégorie</td><td>Prix × 1.1 à 1.5 sur toute la catégorie</td><td>5 ticks</td><td>8 %</td></tr>
+      <tr><td>Baisse stock produit</td><td>−20 à −60 % chez tous les fournisseurs</td><td>immédiat</td><td>10 %</td></tr>
+      <tr><td>Baisse stock catégorie</td><td>−20 à −60 % sur toute la catégorie</td><td>immédiat</td><td>8 %</td></tr>
+      <tr><td>Embargo produit</td><td>Achat B2B impossible</td><td>5 ticks</td><td>6 %</td></tr>
+      <tr><td>Embargo catégorie</td><td>Achat B2B impossible sur la catégorie</td><td>5 ticks</td><td>5 %</td></tr>
+      <tr><td>Indisponibilité produit</td><td>Comme un embargo, côté offre</td><td>3 ticks</td><td>8 %</td></tr>
+    </table>
+    <table class="param-table">
+      <tr><th>Paramètre global</th><th>Défaut</th><th>Rôle</th></tr>
+      <tr><td><code>max_concurrent_events</code></td><td>2</td><td>Événements actifs simultanés maximum</td></tr>
+      <tr><td><code>inflation_factor_min</code> / <code>max</code></td><td>1.1 / 1.5</td><td>Fourchette du multiplicateur de prix</td></tr>
+      <tr><td><code>stock_drop_rate_min</code> / <code>max</code></td><td>0.2 / 0.6</td><td>Fourchette de la réduction de stock</td></tr>
+      <tr><td><code>event_*_enabled</code> / <code>event_*_probability</code></td><td>voir <a href="/config">Configuration</a></td><td>Activation et probabilité, réglables par type</td></tr>
+    </table>
+  </section>
+
+  <!-- ══════════ CRÉATION DYNAMIQUE ══════════ -->
+  <section class="card rule-card">
+    <div class="rule-head">
+      <span class="rule-dot dot-mint"></span>
+      <h3>Création dynamique d'entités</h3>
+      <span class="file-chip">app/simulation/actions.py</span>
+      <span class="file-chip">app/simulation/randomizer.py</span>
+    </div>
+    <p>
+      Le marché se renouvelle : à chaque tick, une nouvelle entreprise peut apparaître (5&nbsp;% de chance)
+      ou un nouveau fournisseur (3&nbsp;%), dans la limite des plafonds. Les nouveaux venus démarrent plus
+      modestes que les entités d'origine — et sont marqués <code>is_seed=False</code>&nbsp;:
+      ils disparaissent au Stop de la partie.
+    </p>
+    <table class="param-table">
+      <tr><th>Paramètre</th><th>Défaut</th><th>Rôle</th></tr>
+      <tr><td><code>dynamic_entity_creation_enabled</code></td><td>true</td><td>Interrupteur général</td></tr>
+      <tr><td><code>new_company_spawn_probability</code></td><td>0.05</td><td>Chance par tick de voir naître une entreprise</td></tr>
+      <tr><td><code>new_supplier_spawn_probability</code></td><td>0.03</td><td>Chance par tick de voir naître un fournisseur</td></tr>
+      <tr><td><code>new_company_budget_min</code> / <code>max</code></td><td>500 / 2 000 €</td><td>Budget de départ des nouvelles entreprises</td></tr>
+      <tr><td><code>new_supplier_stock_min</code> / <code>max</code></td><td>30 / 100</td><td>Stock de départ des nouveaux fournisseurs</td></tr>
+      <tr><td><code>max_companies</code> / <code>max_suppliers</code></td><td>30 / 15</td><td>Plafonds d'entités actives</td></tr>
+    </table>
+  </section>
+
+  <!-- ══════════ PARTIES ══════════ -->
+  <section class="card rule-card">
+    <div class="rule-head">
+      <span class="rule-dot dot-sky"></span>
+      <h3>Parties &amp; historique</h3>
+      <span class="file-chip">app/simulation/runner.py</span>
+      <span class="file-chip">app/persistence/seed.py</span>
+    </div>
+    <p>
+      Chaque <strong>Start</strong> ouvre une partie (<em>run</em>)&nbsp;: toutes les données produites — transactions,
+      événements, logs — portent son identifiant. <strong>Pause</strong> fige le temps (reprise possible).
+      <strong>Stop</strong> clôture la partie&nbsp;: les entités dynamiques sont supprimées, les entités d'origine
+      reviennent à leur état de départ (budgets retirés, inventaires vidés, stocks régénérés)…
+      mais <strong>l'historique n'est jamais effacé</strong> — chaque partie reste consultable en base par son
+      <code>run_id</code>. Le dashboard, lui, n'affiche que la partie en cours.
+    </p>
+  </section>
+
+  <p class="note rules-footer">
+    Valeurs par défaut définies dans <code>app/config/settings.py</code> (surchargées par <code>.env</code>) ·
+    Référence complète : <code>docs/simulation-rules.md</code>
+  </p>
+
+</div>
+{% endblock %}

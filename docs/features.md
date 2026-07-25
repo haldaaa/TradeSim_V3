@@ -47,12 +47,17 @@
 - Dashboard : bandeau statut (badge à pastille) + tick + contrôles, 4 cartes statistiques
   pastel, journal métier en français (polling 3 s) avec chip « ⚠ Événement » sur les alertes
 - Page configuration : tous les paramètres modifiables à chaud, groupés par domaine
+- Page règles (`/rules`, depuis 1.3.0) : toutes les règles du marché avec paramètres,
+  valeurs par défaut et fichiers source
 - Thème clair unique (choix assumé), focus clavier visible, animations réduites respectées
 
 ### Logs et observabilité
 - Logs JSON structurés (structlog) : loggers `tech` et `business` séparés
 - Journal métier en double écriture : JSON stdout + table `simulation_logs` (lisible dans l'UI)
 - `GET /metrics` au format Prometheus : ticks, transactions B2B/B2C, événements, faillites, entités actives
+- Stack Prometheus + Grafana intégrée au compose (depuis 1.2.0) : scrape 5 s,
+  datasource et dashboard TradeSim provisionnés as-code (`observability/`),
+  8 panneaux — activité du marché, cadence moteur, faillites — sur http://localhost:3000
 
 ### Packaging
 - Dockerfile + docker-compose (app + PostgreSQL 16) : lancement en une commande

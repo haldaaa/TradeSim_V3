@@ -14,3 +14,8 @@ def index(request: Request):
 @router.get("/config", response_class=HTMLResponse)
 def config_page(request: Request):
     return templates.TemplateResponse("config.html", {"request": request})
+
+
+@router.get("/rules", response_class=HTMLResponse)
+def rules_page(request: Request):
+    return templates.TemplateResponse("rules.html", {"request": request})

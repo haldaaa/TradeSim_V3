@@ -235,6 +235,9 @@ def apply_event(
     handler = EFFECT_HANDLERS[event_type]
     event = handler(session, target_id, tick_number, run_id=run_id)
 
+    from app.observability.metrics import metrics
+    metrics.record_event_triggered(event_type.value)
+
     from app.logging.business_log import log_event
     definition = get_definition(event_type)
     log_event(

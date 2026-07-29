@@ -210,6 +210,26 @@
     </p>
   </section>
 
+  <section class="card rule-card">
+    <div class="rule-head">
+      <span class="rule-dot dot-lilac"></span>
+      <h3>Voir ces règles à l'œuvre</h3>
+      <span class="file-chip">observability/</span>
+    </div>
+    <p>
+      Toutes ces règles produisent des chiffres observables en direct. L'application publie
+      une trentaine de métriques sur <code>/metrics</code>, collectées par Prometheus et
+      tracées dans <a href="http://localhost:3000/d/tradesim/tradesim" target="_blank" rel="noopener">Grafana</a>
+      (identifiants <code>admin</code> / <code>admin</code>) : les paliers d'inflation sur les prix,
+      la trésorerie qui fond avant une faillite, les achats refusés faute de budget…
+    </p>
+    <p class="note">
+      Chaque panneau du dashboard porte une explication au survol de son icône ⓘ.
+      La chaîne complète et le catalogue des métriques sont documentés dans
+      <code>docs/observability.md</code>.
+    </p>
+  </section>
+
   <p class="note rules-footer">
     Valeurs par défaut définies dans <code>app/config/settings.py</code> (surchargées par <code>.env</code>) ·
     Référence complète : <code>docs/simulation-rules.md</code>

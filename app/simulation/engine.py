@@ -73,13 +73,17 @@ def run_tick(session: Session) -> Tick:
     company_repo = CompanyRepository(session)
     supplier_repo = SupplierRepository(session)
 
+    # Loaded once, reused for the tick log AND the business snapshot below
+    active_companies = company_repo.get_all(active_only=True)
+    active_suppliers = supplier_repo.get_all(active_only=True)
+
     tick = tick_repo.save(Tick(
         id=0,
         tick_number=tick_number,
         started_at=started_at,
         ended_at=utcnow(),
-        active_companies=len(company_repo.get_all(active_only=True)),
-        active_suppliers=len(supplier_repo.get_all(active_only=True)),
+        active_companies=len(active_companies),
+        active_suppliers=len(active_suppliers),
         b2b_transactions=b2b_count,
         b2c_transactions=b2c_count,
         events_triggered=events_triggered,
@@ -89,6 +93,18 @@ def run_tick(session: Session) -> Tick:
     from app.observability.metrics import metrics
     metrics.record_tick(b2b_count, b2c_count, events_triggered)
     metrics.set_active_entities(tick.active_companies, tick.active_suppliers)
+
+    duration_ms = round((tick.ended_at - tick.started_at).total_seconds() * 1000, 1)
+
+    # Business snapshot — taken between two ticks, so the picture is coherent
+    from app.observability.snapshot import capture_business_snapshot
+    capture_business_snapshot(
+        session,
+        companies=active_companies,
+        suppliers=active_suppliers,
+        tick_duration_ms=duration_ms,
+        run_id=run_id,
+    )
 
     from app.logging.business_log import log_event
     log_event(
@@ -101,7 +117,7 @@ def run_tick(session: Session) -> Tick:
         b2c=b2c_count,
         events=events_triggered,
         active_companies=tick.active_companies,
-        duration_ms=round((tick.ended_at - tick.started_at).total_seconds() * 1000, 1),
+        duration_ms=duration_ms,
     )
 
     return tick

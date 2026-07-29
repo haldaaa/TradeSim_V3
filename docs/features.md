@@ -54,10 +54,20 @@
 ### Logs et observabilité
 - Logs JSON structurés (structlog) : loggers `tech` et `business` séparés
 - Journal métier en double écriture : JSON stdout + table `simulation_logs` (lisible dans l'UI)
-- `GET /metrics` au format Prometheus : ticks, transactions B2B/B2C, événements, faillites, entités actives
+- `GET /metrics` au format Prometheus — 26 métriques :
+  - Activité : ticks, transactions B2B/B2C, événements, faillites, entités actives
+  - Métriques métier (depuis 1.4.0) : recettes et dépenses en euros, trésorerie totale et
+    moyenne, prix effectif par produit, indice des prix, stocks par catégorie, inventaires,
+    ruptures, événements par type, achats refusés par motif, durée d'un tick
+  - Labels : `{product}` (12), `{category}` (3), `{type}` (7), `{reason}` (3) — cardinalité
+    volontairement bornée
+- Instantané métier calculé en fin de tick (`app/observability/snapshot.py`) : image cohérente
+  du marché, sans requête SQL au moment du scrape
 - Stack Prometheus + Grafana intégrée au compose (depuis 1.2.0) : scrape 5 s,
   datasource et dashboard TradeSim provisionnés as-code (`observability/`),
-  8 panneaux — activité du marché, cadence moteur, faillites — sur http://localhost:3000
+  18 panneaux en 7 sections, chacun documenté — sur http://localhost:3000
+- `docs/observability.md` : chaîne d'observation, catalogue des métriques et lecture des
+  dashboards expliqués
 
 ### Packaging
 - Dockerfile + docker-compose (app + PostgreSQL 16) : lancement en une commande

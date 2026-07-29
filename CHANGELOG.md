@@ -1,5 +1,42 @@
 # CHANGELOG
 
+## [1.4.0] — Métriques métier + observabilité expliquée — 2026-07-29
+
+### Added
+- **19 métriques métier** exposées sur `/metrics` — l'application ne publiait jusqu'ici que
+  des volumes d'activité, elle publie désormais l'économie du marché :
+  - Argent : recettes B2C, dépenses B2B, trésorerie totale et moyenne des entreprises
+  - Prix : prix effectif par produit (`{product=...}`), indice global, produits inflatés/bloqués
+  - Stocks : stock fournisseurs par catégorie (`{category=...}`), inventaires, ruptures
+  - Frictions : événements déclenchés et actifs par type (`{type=...}`),
+    achats refusés par motif (`{reason="budget|stock|inventory"}`)
+  - Volumes et démographie : unités échangées, entités créées dynamiquement
+  - Moteur : durée réelle d'un tick
+- `app/observability/snapshot.py` : capture de l'état du marché en fin de tick — les jauges
+  sont calculées entre deux ticks (image cohérente) et non au moment du scrape (découplage)
+- Support des **labels** dans le format d'exposition Prometheus (`metrics.py`)
+- `docs/observability.md` : la chaîne app → Prometheus → Grafana, counter vs gauge,
+  catalogue complet des métriques avec leur source dans le code, lecture panneau par panneau,
+  aide-mémoire PromQL
+- Dashboard Grafana réorganisé en 7 sections et 18 panneaux (économie, prix, stocks,
+  frictions, moteur) — **chaque panneau porte une description** consultable au survol
+- Page `/rules` : section « Voir ces règles à l'œuvre » reliant les règles à leur observation
+
+### Changed
+- `actions.py` / `effects.py` : 7 points d'instrumentation ; le motif de refus d'achat
+  renvoyé par `can_company_buy()`, jusqu'ici ignoré, alimente désormais une métrique
+- `engine.py` : entités actives chargées une seule fois, réutilisées pour le journal de tick
+  et pour l'instantané métier
+
+### Tests
+- `tests/unit/test_metrics.py` : 11 tests (compteurs, labels, instantané, format
+  d'exposition, échappement, remise à zéro) — 64 tests au total
+
+### Verified
+- Métriques contrôlées en conditions réelles et cohérentes entre elles : 2 inflations actives
+  se retrouvent simultanément dans `products_under_inflation`, `events_active{type}`,
+  les prix par produit et l'indice global
+
 ## [1.3.0] — Page « Règles du jeu » + vitrine Grafana — 2026-07-22
 
 ### Added

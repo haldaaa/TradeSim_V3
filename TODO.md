@@ -116,7 +116,15 @@
       counter vs gauge, rate(), fenêtres, provisioning as-code)
 - [x] README/doc mis à jour (CHANGELOG 1.2.0, features.md)
 
-## Phase 13-bis — Métriques métier (validée le 2026-07-12, après l'exercice PromQL)
+## Phase 13-bis — Métriques métier ✅ (2026-07-29)
+
+- [x] 19 métriques métier exposées (argent, prix, stocks, événements par type, volumes, moteur)
+- [x] Support des labels dans le format Prometheus + instantané de fin de tick
+- [x] Dashboard Grafana 18 panneaux / 7 sections, chaque panneau documenté
+- [x] `docs/observability.md` — chaîne, catalogue, lecture des dashboards
+- [x] 11 tests unitaires sur les métriques
+
+<details><summary>Détail du périmètre initial (2026-07-12)</summary>
 
 Enrichir `/metrics` avec l'économie du marché (aujourd'hui : seulement des volumes d'activité).
 Familles retenues (liste complète discutée en session du 2026-07-12) :
@@ -130,6 +138,8 @@ Familles retenues (liste complète discutée en session du 2026-07-12) :
 - [ ] Moteur : durée réelle d'un tick (ms)
 
 Concepts formation associés : labels/cardinalité, counter vs gauge, `sum by (...)`.
+
+</details>
 
 ## Phase 14 — VictoriaMetrics (après la 13 et la 13-bis)
 

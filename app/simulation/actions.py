@@ -36,8 +36,20 @@ from app.persistence.repositories.company_repo import CompanyRepository
 from app.persistence.repositories.product_repo import ProductRepository
 from app.persistence.repositories.supplier_repo import SupplierRepository
 from app.persistence.repositories.transaction_repo import TransactionRepository
+from app.observability.metrics import metrics
 from app.simulation import randomizer
 from app.utils import utcnow
+
+
+def _blocked_reason(message: str) -> str:
+    """Map a human-readable rejection message from rules.py to a metric label."""
+    if "afford" in message:
+        return "budget"
+    if "insufficient stock" in message:
+        return "stock"
+    if "inventory full" in message:
+        return "inventory"
+    return "other"
 
 
 # ---------------------------------------------------------------------------
@@ -128,8 +140,9 @@ def process_company_purchases(
 
             supplier = random.choice(eligible)
 
-            ok, _ = can_company_buy(company, supplier, product, quantity, unit_price)
+            ok, reason = can_company_buy(company, supplier, product, quantity, unit_price)
             if not ok:
+                metrics.record_purchase_blocked(_blocked_reason(reason))
                 continue
 
             # Execute transaction
@@ -154,6 +167,7 @@ def process_company_purchases(
                 created_at=utcnow(),
             ), run_id=run_id)
             total_transactions += 1
+            metrics.record_b2b_purchase(cost, quantity)
 
             from app.logging.business_log import log_event
             log_event(
@@ -241,6 +255,7 @@ def process_customer_consumption(
                 created_at=utcnow(),
             ), run_id=run_id)
             total_transactions += 1
+            metrics.record_b2c_sale(revenue, share)
 
             from app.logging.setup import get_business_logger
             get_business_logger().info(
@@ -273,7 +288,6 @@ def check_bankruptcies(
     Returns number of companies deactivated.
     """
     from app.logging.business_log import log_event
-    from app.observability.metrics import metrics
 
     company_repo = CompanyRepository(session)
     companies = company_repo.get_all(active_only=True)
@@ -336,6 +350,7 @@ def spawn_entities(
         )
         session.add(new_company)
         session.commit()
+        metrics.record_company_spawned()
         log_event(
             session, tick_number, "info",
             f"🏢 Nouvelle entreprise créée : {new_company.name} "
@@ -372,6 +387,7 @@ def spawn_entities(
                     quantity=randomizer.new_supplier_stock(),
                 ))
             session.commit()
+            metrics.record_supplier_spawned()
 
             log_event(
                 session, tick_number, "info",

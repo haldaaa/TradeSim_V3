@@ -12,6 +12,12 @@ Questions séchées, à revoir en début de session suivante :
 - **2026-07-12 — Réseau Docker Compose** : chaque conteneur a son propre `localhost` ;
   les services d'un même compose se joignent par leur nom de service (`app:8000`, `db:5432`) ;
   depuis l'hôte on passe par les ports publiés (`localhost:3000`)
+- **2026-07-23 — Labels Prometheus et cardinalité** : un label = des tiroirs ouverts pour
+  toujours ; OK si peu de valeurs fixes (produit, type), interdit si valeurs infinies (run_id)
+- **2026-07-23 — Counter vs gauge** : compteur kilométrique (monte seulement : CA, ventes)
+  vs jauge d'essence (monte/descend : trésorerie, stock)
+- **2026-07-23 — Instantané cohérent** : photographier l'état entre deux ticks, jamais
+  pendant (état à moitié modifié) — et pas au moment du scrape (couplage HTTP↔DB)
 
 ## Phase actuelle
 

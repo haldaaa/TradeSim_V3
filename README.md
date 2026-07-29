@@ -101,9 +101,15 @@ The app is built to be observed:
    "level": "info", "timestamp": "2026-07-09T21:33:19.500213Z"}
   ```
 - **Journal** — business events are also written to a DB table and rendered in the dashboard
+- **Business metrics** — `/metrics` exposes 26 series: money in and out (EUR), company cash,
+  effective price per product, price index, stock per category, shortages, active events per
+  type, and rejected purchases *with their reason* (`budget` / `stock` / `inventory`).
+  Labels are deliberately bounded — 12 products, 3 categories, 7 event types
 - **Prometheus + Grafana** — included in the compose stack: Prometheus scrapes `/metrics` every 5s,
-  and a provisioned-as-code Grafana dashboard (market activity, engine cadence, bankruptcies)
+  and a provisioned-as-code Grafana dashboard (18 panels across 7 sections, each documented)
   is ready at http://localhost:3000 (admin/admin) — zero manual setup
+- **Everything explained** — [`docs/observability.md`](docs/observability.md) covers the whole
+  chain, the metric catalogue with its source in the code, and how to read every panel
 
 ![Grafana dashboard](docs/img/grafana.png)
 *Grafana dashboard provisioned as code — market activity, engine cadence and bankruptcies, live.*
@@ -162,7 +168,7 @@ pytest --cov=app tests/
 - [x] V1 — engine, events, API, dashboard, tests, metrics *(2026-04)*
 - [x] Docker packaging — one-command launch *(2026-07)*
 - [x] Prometheus + Grafana (metrics visualization, dashboard provisioned as code) *(2026-07)*
-- [ ] Business metrics — money flow, prices, stocks, per-event-type labels
+- [x] Business metrics — money flow, prices, stocks, per-event-type labels *(2026-07)*
 - [ ] VictoriaMetrics (long-term metrics storage)
 - Open sandbox — future candidates: Kafka, Kubernetes, MLOps on generated data…
 

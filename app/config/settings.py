@@ -11,6 +11,12 @@ class Settings(BaseSettings):
     # --- Database ---
     database_url: str = "postgresql://postgres:password@localhost:5432/tradesim"
 
+    # --- Observability ---
+    # Base URL of Grafana as seen FROM THE BROWSER (the /observability page embeds
+    # it in an iframe, and the browser cannot resolve Docker service names).
+    grafana_url: str = "http://localhost:3000"
+    grafana_dashboard_uid: str = "tradesim"
+
     # --- Simulation engine ---
     tick_duration_seconds: int = 3
 

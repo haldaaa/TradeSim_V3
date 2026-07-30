@@ -47,6 +47,15 @@ services:
       GF_SECURITY_ADMIN_USER: admin
       GF_SECURITY_ADMIN_PASSWORD: admin
       GF_USERS_ALLOW_SIGN_UP: "false"
+      # Embedding the dashboard inside the TradeSim UI (page /observability):
+      # - ALLOW_EMBEDDING lifts the anti-clickjacking header that blocks iframes
+      # - anonymous Viewer access avoids a login screen inside the frame
+      #   (read-only: editing still requires the admin login)
+      # Local sandbox setup — review both before exposing Grafana publicly.
+      GF_SECURITY_ALLOW_EMBEDDING: "true"
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_USERS_DEFAULT_THEME: light
     volumes:
       - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
       - grafana_data:/var/lib/grafana

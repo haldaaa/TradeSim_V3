@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}TradeSim — Métriques{% endblock %}
+
+{% block content %}
+<div class="obs-page">
+
+  <section class="card obs-intro">
+    <div class="obs-head">
+      <div>
+        <h2>Métriques en direct</h2>
+        <p class="note">
+          Le marché observé par Prometheus, tracé par Grafana. Chaque panneau porte une
+          explication au survol de son icône ⓘ.
+        </p>
+      </div>
+      <a class="obs-link" href="{{ grafana_url }}/d/tradesim/tradesim" target="_blank" rel="noopener">
+        Ouvrir dans Grafana ↗
+      </a>
+    </div>
+  </section>
+
+  <section class="card obs-frame-card">
+    <iframe
+      class="obs-frame"
+      src="{{ dashboard_url }}"
+      title="Tableau de bord Grafana de TradeSim"
+      loading="lazy"></iframe>
+    <p class="note obs-fallback">
+      Rien ne s'affiche ? Grafana doit être démarré : <code>docker compose up -d</code>,
+      puis rechargez cette page.
+    </p>
+  </section>
+
+</div>
+{% endblock %}

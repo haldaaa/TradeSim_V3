@@ -46,8 +46,11 @@ That single command builds the image, starts PostgreSQL, applies the Alembic mig
 |---|---|
 | Dashboard | http://localhost:8000 |
 | Configuration | http://localhost:8000/config |
+| Market rules | http://localhost:8000/rules |
+| Live metrics (Grafana embedded) | http://localhost:8000/observability |
 | Interactive API docs | http://localhost:8000/docs |
-| Prometheus metrics | http://localhost:8000/metrics |
+| Raw Prometheus metrics | http://localhost:8000/metrics |
+| Grafana (standalone) | http://localhost:3000 — admin / admin |
 
 Click **Start** on the dashboard and watch the market live. Stop the stack with `Ctrl+C` or `docker compose down` (add `-v` to also wipe the data — PostgreSQL data persists between launches in the `tradesim_pgdata` volume).
 
@@ -108,6 +111,8 @@ The app is built to be observed:
 - **Prometheus + Grafana** — included in the compose stack: Prometheus scrapes `/metrics` every 5s,
   and a provisioned-as-code Grafana dashboard (18 panels across 7 sections, each documented)
   is ready at http://localhost:3000 (admin/admin) — zero manual setup
+- **Embedded in the app** — the *Métriques* tab renders that dashboard right inside TradeSim
+  (light theme, kiosk mode), so the simulation and its monitoring live at the same address
 - **Everything explained** — [`docs/observability.md`](docs/observability.md) covers the whole
   chain, the metric catalogue with its source in the code, and how to read every panel
 

@@ -240,6 +240,34 @@ input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--ink); cu
   text-align: right; font-size: 13px; font-variant-numeric: tabular-nums;
 }
 
+/* ── Page métriques (Grafana intégré) ───────────────────────── */
+.obs-page { display: flex; flex-direction: column; gap: 16px; }
+.obs-head { display: flex; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.obs-head h2 { font-size: 20px; font-weight: 800; letter-spacing: -.02em; color: var(--ink);
+  text-transform: none; margin-bottom: 6px; }
+.obs-head .note { margin: 0; max-width: 62ch; }
+.obs-link {
+  margin-left: auto; flex-shrink: 0;
+  font-size: 13px; font-weight: 600; text-decoration: none;
+  color: var(--ink); background: var(--panel);
+  border: 1.5px solid var(--hairline); border-radius: 999px; padding: 8px 18px;
+  transition: background .15s;
+}
+.obs-link:hover { background: var(--line-soft); }
+.obs-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.obs-frame-card { padding: 14px; }
+.obs-frame {
+  display: block; width: 100%; height: 2100px;
+  border: 0; border-radius: 12px; background: var(--line-soft);
+}
+.obs-fallback { margin: 10px 2px 0; text-align: center; }
+
+@media (max-width: 760px) {
+  .obs-frame { height: 1400px; }
+  .obs-link { margin-left: 0; }
+}
+
 /* ── Page règles du jeu ─────────────────────────────────────── */
 .rules-page { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
 .rules-intro h2 { font-size: 20px; font-weight: 800; letter-spacing: -.02em; color: var(--ink);

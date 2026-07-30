@@ -137,9 +137,42 @@ illimitées (un identifiant de partie, un identifiant de transaction) ferait cro
 mémoire de Prometheus sans fin. C'est l'erreur classique en observabilité, et elle est
 évitée ici volontairement.
 
+## Deux façons d'accéder aux dashboards
+
+**Depuis l'application** — l'onglet **Métriques** (`/observability`) affiche le dashboard
+directement dans TradeSim, sans quitter le site ni se connecter.
+
+![La page Métriques](img/observability-page.png)
+
+**Dans Grafana** — http://localhost:3000 (`admin` / `admin`), pour le plein écran, l'édition
+des panneaux et l'exploration libre.
+
+### Comment l'intégration fonctionne
+
+La page `/observability` place le dashboard dans une `iframe`. Trois réglages la rendent
+possible, tous dans `docker-compose.yml` :
+
+| Réglage | Rôle |
+|---|---|
+| `GF_SECURITY_ALLOW_EMBEDDING=true` | Lève la protection anti-*clickjacking* qui interdit par défaut d'afficher Grafana dans un cadre |
+| `GF_AUTH_ANONYMOUS_ENABLED=true` + rôle `Viewer` | Évite un écran de connexion à l'intérieur du cadre. Lecture seule : modifier un panneau exige toujours le compte admin |
+| `GF_USERS_DEFAULT_THEME=light` | Accorde Grafana à l'identité claire de l'application |
+
+L'URL du cadre porte quelques paramètres : `?kiosk` masque la navigation de Grafana (sinon
+deux menus se superposeraient), `&theme=light`, `&from=now-15m&to=now` fige la fenêtre
+temporelle et `&refresh=5s` maintient le rafraîchissement automatique.
+
+> **Détail qui compte** : l'adresse du cadre est `http://localhost:3000`, jamais
+> `http://grafana:3000`. C'est le **navigateur** qui charge le contenu de l'iframe, et il ne
+> sait pas résoudre les noms de services Docker. Cette adresse est configurable via
+> `GRAFANA_URL` — utile le jour où l'application est déployée ailleurs qu'en local.
+
+> **Note de sécurité** : l'accès anonyme ouvre la consultation des dashboards à quiconque
+> atteint le port 3000. C'est sans conséquence pour un bac à sable local ; à revoir avant
+> toute exposition publique.
+
 ## Lire le dashboard
 
-Accès : **http://localhost:3000** (`admin` / `admin`) → Dashboards → **TradeSim**.
 Chaque panneau porte une icône ⓘ qui rappelle son explication au survol.
 
 ### Vue d'ensemble

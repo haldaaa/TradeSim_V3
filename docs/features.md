@@ -49,6 +49,8 @@
 - Page configuration : tous les paramètres modifiables à chaud, groupés par domaine
 - Page règles (`/rules`, depuis 1.3.0) : toutes les règles du marché avec paramètres,
   valeurs par défaut et fichiers source
+- Page métriques (`/observability`, depuis 1.5.0) : dashboard Grafana intégré dans le site
+  (iframe en mode kiosque, thème clair), avec lien vers Grafana en plein écran
 - Thème clair unique (choix assumé), focus clavier visible, animations réduites respectées
 
 ### Logs et observabilité

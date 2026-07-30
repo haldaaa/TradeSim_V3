@@ -1,5 +1,23 @@
 # CHANGELOG
 
+## [1.5.0] — Dashboard Grafana intégré au site — 2026-07-29
+
+### Added
+- Page `/observability` (onglet « Métriques ») : le dashboard Grafana s'affiche directement
+  dans TradeSim, en thème clair accordé à l'identité du site — plus besoin de connaître
+  l'existence d'un second outil sur un autre port
+- `docker-compose.yml` : `GF_SECURITY_ALLOW_EMBEDDING` (autorise l'iframe),
+  accès anonyme en rôle `Viewer` (évite l'écran de connexion dans le cadre, lecture seule),
+  `GF_USERS_DEFAULT_THEME=light`
+- Réglages `grafana_url` / `grafana_dashboard_uid` (surchargeables par `GRAFANA_URL` et
+  `GRAFANA_DASHBOARD_UID`) — l'adresse du cadre n'est pas codée en dur
+- `docs/observability.md` : section expliquant le fonctionnement de l'intégration,
+  avec capture de la page et note de sécurité sur l'accès anonyme
+
+### Verified
+- Page servie (200), dashboard accessible sans authentification (200), en-têtes anti-iframe
+  absents côté Grafana, rendu du cadre contrôlé visuellement dans un vrai navigateur
+
 ## [1.4.0] — Métriques métier + observabilité expliquée — 2026-07-29
 
 ### Added

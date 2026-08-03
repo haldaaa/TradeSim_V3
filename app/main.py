@@ -12,6 +12,7 @@ from app.logging.setup import configure_logging, get_tech_logger
 from app.simulation import rules as _optional_rules  # noqa: F401
 from app.persistence.database import create_db_and_tables, get_session
 from app.persistence.seed import run_seed
+from app.version import APP_VERSION
 
 
 @asynccontextmanager
@@ -38,7 +39,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="TradeSim",
     description="Artificial market simulation engine",
-    version="1.0.0",
+    version=APP_VERSION,
     lifespan=lifespan,
 )
 
@@ -79,5 +80,5 @@ def health_check():
         "status": "ok" if db_status == "ok" else "degraded",
         "db": db_status,
         "tick_duration": settings.tick_duration_seconds,
-        "version": "1.0.0",
+        "version": APP_VERSION,
     }

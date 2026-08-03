@@ -223,6 +223,63 @@ input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--ink); cu
 .form-actions { display: flex; align-items: center; gap: 16px; margin-top: 12px; }
 #save-feedback { color: var(--run-fg); font-size: 13px; font-weight: 600; }
 
+/* ── Réglages annotés (page config) ─────────────────────────── */
+.setting {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+.setting:last-child { border-bottom: none; }
+
+.setting-main {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; flex-wrap: wrap;
+}
+.setting-label { font-size: 14px; font-weight: 600; color: var(--ink); }
+.setting-label .unit {
+  font-weight: 500; font-size: 12px; color: var(--faint);
+  background: var(--line-soft); border-radius: 999px; padding: 2px 9px;
+  margin-left: 4px;
+}
+.setting-inputs { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.setting-inputs .bound {
+  font-size: 11px; font-weight: 600; color: var(--faint);
+  text-transform: uppercase; letter-spacing: .05em;
+}
+.setting-inputs input[type="number"] {
+  width: 96px; padding: 7px 11px; background: var(--ground);
+  border: 1.5px solid var(--hairline); border-radius: 9px; color: var(--ink);
+  text-align: right; font-size: 13px; font-variant-numeric: tabular-nums;
+}
+.setting-inputs input:focus-visible {
+  outline: none; border-color: var(--focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 20%, transparent);
+}
+
+.setting-desc {
+  margin: 5px 0 0; font-size: 12.5px; color: var(--muted); max-width: 68ch;
+}
+.setting-example {
+  margin: 6px 0 0; font-size: 12.5px; font-weight: 500;
+  color: var(--mint-fg); background: var(--mint-bg);
+  border-radius: 7px; padding: 4px 10px; display: inline-block;
+}
+
+/* Une règle optionnelle et ses propres réglages, en retrait */
+.rule-setting { padding-bottom: 6px; }
+.sub-setting {
+  border-bottom: none; padding: 8px 0 0 18px;
+  border-left: 2px solid var(--hairline); margin-top: 8px;
+}
+.sub-setting .setting-label { font-weight: 500; color: var(--muted); font-size: 13px; }
+
+#save-feedback.feedback-error { color: var(--danger-fg); }
+.evt-effect { color: var(--muted); font-size: 12.5px; }
+
+@media (max-width: 620px) {
+  .setting-main { align-items: flex-start; }
+  .setting-inputs { width: 100%; justify-content: flex-start; }
+}
+
 /* ── Table événements ───────────────────────────────────────── */
 .events-table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 6px; }
 .events-table th {

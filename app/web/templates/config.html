@@ -5,142 +5,104 @@
 <div class="config-page">
   <section class="card">
     <h2>Configuration de la simulation</h2>
-    <p class="note">Les modifications sont appliquées au prochain tick. Elles ne sont pas persistées au redémarrage.</p>
+    <p class="note">
+      Les modifications s'appliquent au prochain tick, sans redémarrage. Elles ne sont pas
+      conservées si l'application redémarre — les valeurs de départ viennent du fichier
+      <code>.env</code>. Les exemples ci-dessous se recalculent avec vos valeurs.
+    </p>
 
     <form id="config-form" onsubmit="saveConfig(event)">
 
+      {# ── Réglages du socle, générés depuis app/config/settings_catalog.py ── #}
+      {% for group in groups %}
       <fieldset>
-        <legend>Moteur</legend>
-        <div class="form-row">
-          <label>Durée d'un tick (secondes)</label>
-          <input type="number" name="tick_duration_seconds" min="1" max="60">
-        </div>
-      </fieldset>
+        <legend>{{ group.title }}</legend>
+        {% if group.note %}<p class="note">{{ group.note }}</p>{% endif %}
 
-      <fieldset>
-        <legend>Entreprises</legend>
-        <div class="form-row">
-          <label>Probabilité d'achat par tick</label>
-          <input type="number" name="company_purchase_probability" min="0" max="1" step="0.05">
+        {% for doc in group.docs %}
+        <div class="setting">
+          <div class="setting-main">
+            <div class="setting-label">
+              {{ doc.label }}{% if doc.unit %} <span class="unit">{{ doc.unit }}</span>{% endif %}
+            </div>
+            <div class="setting-inputs">
+              {% for field in doc.fields %}
+              {% if field.kind == 'checkbox' %}
+              <input type="checkbox" name="{{ field.name }}">
+              {% else %}
+              {% if doc.fields|length == 2 %}<span class="bound">{{ 'min' if loop.first else 'max' }}</span>{% endif %}
+              <input type="number" name="{{ field.name }}"
+                     {% if field.min is not none %}min="{{ field.min }}"{% endif %}
+                     {% if field.max is not none %}max="{{ field.max }}"{% endif %}
+                     {% if field.step is not none %}step="{{ field.step }}"{% endif %}>
+              {% endif %}
+              {% endfor %}
+            </div>
+          </div>
+          {% if doc.description %}<p class="setting-desc">{{ doc.description }}</p>{% endif %}
+          {% if doc.example %}<p class="setting-example">{{ doc.example }}</p>{% endif %}
         </div>
-        <div class="form-row">
-          <label>Quantité min achetée</label>
-          <input type="number" name="company_purchase_quantity_min" min="1">
-        </div>
-        <div class="form-row">
-          <label>Quantité max achetée</label>
-          <input type="number" name="company_purchase_quantity_max" min="1">
-        </div>
-        <div class="form-row">
-          <label>Produits max par achat</label>
-          <input type="number" name="company_purchase_products_max" min="1" max="12">
-        </div>
-        <div class="form-row">
-          <label>Seuil de faillite (€)</label>
-          <input type="number" name="company_bankruptcy_threshold" min="0">
-        </div>
+        {% endfor %}
       </fieldset>
+      {% endfor %}
 
+      {# ── Règles optionnelles, générées depuis le registre ── #}
       {% if optional_rules %}
       <fieldset>
         <legend>Règles optionnelles</legend>
         <p class="note">
-          Ces règles peuvent être activées ou coupées en cours de partie. Leur état est
-          visible dans les métriques (<code>tradesim_rule_enabled</code>), ce qui permet
-          de retrouver dans Grafana le moment exact où le régime a changé.
-          Cette section est générée : ajouter une règle n'exige aucune modification ici.
+          Ces règles s'activent et se coupent en cours de partie. Leur état est publié dans
+          les métriques (<code>tradesim_rule_enabled</code>), ce qui permet de retrouver dans
+          Grafana le moment exact où le comportement du marché a changé.
         </p>
 
         {% for entry in optional_rules %}
-        <div class="form-row">
-          <label>
-            <strong>{{ entry.rule.label }}</strong>
-            <span class="cat-chip">{{ entry.category_label }}</span>
-          </label>
-          <input type="checkbox" name="{{ entry.rule.enabled_setting }}">
+        <div class="setting rule-setting">
+          <div class="setting-main">
+            <div class="setting-label">
+              {{ entry.rule.label }}
+              <span class="cat-chip">{{ entry.category_label }}</span>
+            </div>
+            <div class="setting-inputs">
+              <input type="checkbox" name="{{ entry.rule.enabled_setting }}">
+            </div>
+          </div>
+          <p class="setting-desc">{{ entry.rule.description }}</p>
+          <p class="setting-example">S'exécute {{ entry.rule.hook_label|lower }}</p>
+
+          {% for param in entry.settings %}
+          <div class="setting sub-setting">
+            <div class="setting-main">
+              <div class="setting-label">{{ param.role }}</div>
+              <div class="setting-inputs">
+                {% if param.kind == 'checkbox' %}
+                <input type="checkbox" name="{{ param.name }}">
+                {% else %}
+                <input type="number" name="{{ param.name }}" step="any">
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          {% endfor %}
         </div>
-        {% for param in entry.settings %}
-        <div class="form-row">
-          <label>{{ param.role }}</label>
-          {% if param.kind == 'checkbox' %}
-          <input type="checkbox" name="{{ param.name }}">
-          {% else %}
-          <input type="number" name="{{ param.name }}" step="any">
-          {% endif %}
-        </div>
-        {% endfor %}
         {% endfor %}
       </fieldset>
       {% endif %}
 
+      {# ── Événements : un tableau reste la forme la plus lisible ── #}
       <fieldset>
-        <legend>Fournisseurs</legend>
-        <div class="form-row">
-          <label>Taux de restock par tick</label>
-          <input type="number" name="supplier_restock_rate" min="0" max="1" step="0.05">
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend>Marché client</legend>
-        <div class="form-row">
-          <label>Taux de consommation min</label>
-          <input type="number" name="customer_consumption_rate_min" min="0" max="1" step="0.01">
-        </div>
-        <div class="form-row">
-          <label>Taux de consommation max</label>
-          <input type="number" name="customer_consumption_rate_max" min="0" max="1" step="0.01">
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend>Événements — Paramètres globaux</legend>
-        <div class="form-row">
-          <label>Max événements simultanés</label>
-          <input type="number" name="max_concurrent_events" min="0" max="10">
-        </div>
-        <div class="form-row">
-          <label>Durée inflation (ticks)</label>
-          <input type="number" name="inflation_duration_ticks" min="1">
-        </div>
-        <div class="form-row">
-          <label>Facteur inflation min (×)</label>
-          <input type="number" name="inflation_factor_min" min="1.0" max="5.0" step="0.05">
-        </div>
-        <div class="form-row">
-          <label>Facteur inflation max (×)</label>
-          <input type="number" name="inflation_factor_max" min="1.0" max="5.0" step="0.05">
-        </div>
-        <div class="form-row">
-          <label>Durée embargo (ticks)</label>
-          <input type="number" name="embargo_duration_ticks" min="1">
-        </div>
-        <div class="form-row">
-          <label>Durée indisponibilité (ticks)</label>
-          <input type="number" name="unavailability_duration_ticks" min="1">
-        </div>
-        <div class="form-row">
-          <label>Taux baisse stock min</label>
-          <input type="number" name="stock_drop_rate_min" min="0" max="1" step="0.05">
-        </div>
-        <div class="form-row">
-          <label>Taux baisse stock max</label>
-          <input type="number" name="stock_drop_rate_max" min="0" max="1" step="0.05">
-        </div>
-        <div class="form-row">
-          <label>Création dynamique d'entités</label>
-          <input type="checkbox" name="dynamic_entity_creation_enabled">
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend>Événements — Activation et probabilités par type</legend>
-        <p class="note">Chaque type peut être activé/désactivé indépendamment. La probabilité est la chance de déclenchement à chaque tick (0 = jamais, 1 = toujours).</p>
+        <legend>Événements — activation et fréquence par type</legend>
+        <p class="note">
+          Chaque type se déclenche indépendamment des autres. La probabilité est la chance
+          qu'il survienne <strong>à chaque tick</strong> : 0,10 signifie « environ une fois
+          tous les 10 ticks ». Le plafond d'événements simultanés reste prioritaire.
+        </p>
 
         <table class="events-table">
           <thead>
             <tr>
               <th>Type d'événement</th>
+              <th>Effet</th>
               <th>Activé</th>
               <th>Probabilité (0–1)</th>
             </tr>
@@ -148,36 +110,43 @@
           <tbody>
             <tr>
               <td>Inflation produit</td>
+              <td class="evt-effect">Le prix d'un produit grimpe temporairement</td>
               <td><input type="checkbox" name="event_product_inflation_enabled"></td>
               <td><input type="number" name="event_product_inflation_probability" min="0" max="1" step="0.01"></td>
             </tr>
             <tr>
               <td>Inflation catégorie</td>
+              <td class="evt-effect">Toute une catégorie renchérit d'un coup</td>
               <td><input type="checkbox" name="event_category_inflation_enabled"></td>
               <td><input type="number" name="event_category_inflation_probability" min="0" max="1" step="0.01"></td>
             </tr>
             <tr>
               <td>Baisse stock produit</td>
+              <td class="evt-effect">Le stock d'un produit chute chez tous les fournisseurs</td>
               <td><input type="checkbox" name="event_product_stock_drop_enabled"></td>
               <td><input type="number" name="event_product_stock_drop_probability" min="0" max="1" step="0.01"></td>
             </tr>
             <tr>
               <td>Baisse stock catégorie</td>
+              <td class="evt-effect">Même chose, sur toute une catégorie</td>
               <td><input type="checkbox" name="event_category_stock_drop_enabled"></td>
               <td><input type="number" name="event_category_stock_drop_probability" min="0" max="1" step="0.01"></td>
             </tr>
             <tr>
               <td>Embargo produit</td>
+              <td class="evt-effect">Le produit devient inachetable</td>
               <td><input type="checkbox" name="event_product_embargo_enabled"></td>
               <td><input type="number" name="event_product_embargo_probability" min="0" max="1" step="0.01"></td>
             </tr>
             <tr>
               <td>Embargo catégorie</td>
+              <td class="evt-effect">Toute la catégorie devient inachetable</td>
               <td><input type="checkbox" name="event_category_embargo_enabled"></td>
               <td><input type="number" name="event_category_embargo_probability" min="0" max="1" step="0.01"></td>
             </tr>
             <tr>
               <td>Indisponibilité produit</td>
+              <td class="evt-effect">Comme un embargo, mais côté fournisseur</td>
               <td><input type="checkbox" name="event_product_unavailability_enabled"></td>
               <td><input type="number" name="event_product_unavailability_probability" min="0" max="1" step="0.01"></td>
             </tr>
@@ -208,6 +177,24 @@
       });
     });
 
+  function explainError(detail) {
+    if (!detail) return 'Valeurs refusées';
+    if (typeof detail === 'string') return detail;
+    if (Array.isArray(detail)) {
+      // Schema errors: {loc: [...,"champ"], msg: "..."} — name the field that failed
+      return detail
+        .map(err => {
+          // loc looks like ["body", "champ"] — "body" is plumbing, not a field
+          const parts = Array.isArray(err.loc) ? err.loc.filter(p => p !== 'body') : [];
+          const field = parts.length ? parts[parts.length - 1] : '';
+          const msg = (err.msg || '').replace(/^Value error, /, '');
+          return field ? `${field} : ${msg}` : msg;
+        })
+        .join(' · ');
+    }
+    return 'Valeurs refusées';
+  }
+
   function saveConfig(e) {
     e.preventDefault();
     const form = document.getElementById('config-form');
@@ -230,15 +217,25 @@
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify(data),
     })
-    .then(r => r.json())
-    .then(() => {
+    .then(r => r.json().then(body => ({ok: r.ok, body})))
+    .then(({ok, body}) => {
       const fb = document.getElementById('save-feedback');
-      fb.textContent = '✓ Enregistré';
-      setTimeout(() => fb.textContent = '', 2000);
+      if (!ok) {
+        // The API explains what is wrong — show it rather than a generic failure.
+        // Two shapes arrive here: a plain sentence (our own checks) or the list
+        // of field errors produced by the schema validation.
+        fb.textContent = '✗ ' + explainError(body.detail);
+        fb.className = 'feedback-error';
+        return;
+      }
+      fb.textContent = '✓ Enregistré — les exemples se mettent à jour au rechargement';
+      fb.className = '';
+      setTimeout(() => fb.textContent = '', 4000);
     })
     .catch(() => {
       const fb = document.getElementById('save-feedback');
       fb.textContent = '✗ Erreur lors de la sauvegarde';
+      fb.className = 'feedback-error';
     });
   }
 </script>

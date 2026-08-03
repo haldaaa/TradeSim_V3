@@ -66,7 +66,11 @@
 - Identité visuelle « Vitamines » (depuis 1.1.0) : claire, moderne, cartes pastel et arrondies
 - Dashboard : bandeau statut (badge à pastille) + tick + contrôles, 4 cartes statistiques
   pastel, journal métier en français (polling 3 s) avec chip « ⚠ Événement » sur les alertes
-- Page configuration : tous les paramètres modifiables à chaud, groupés par domaine
+- Page configuration (refondue en 1.8.0) : tous les paramètres modifiables à chaud, chacun
+  avec son unité, une explication et un **exemple chiffré recalculé depuis les valeurs en
+  vigueur**. Entièrement générée depuis `app/config/settings_catalog.py` (socle) et le
+  registre des règles optionnelles — ajouter un réglage ne demande aucune modification du
+  gabarit. Les paires min/max sont réunies sur une seule ligne
 - Page règles (`/rules`, depuis 1.3.0) : toutes les règles du marché avec paramètres,
   valeurs par défaut et fichiers source
 - Page métriques (`/observability`, depuis 1.5.0) : dashboard Grafana intégré dans le site

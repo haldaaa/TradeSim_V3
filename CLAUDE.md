@@ -74,6 +74,9 @@ cp .env.example .env
   données lues et écrites, métriques produites, effets indirects) — dans son docstring et
   dans `docs/simulation-rules.md`. On doit pouvoir dire ce qu'une règle touche sans lire
   son code.
+- Tout réglage exposé à l'utilisateur est décrit dans `app/config/settings_catalog.py`
+  (libellé, unité, explication, exemple calculé). Un nombre nu sans traduction en français
+  n'est pas acceptable dans l'interface.
 
 ## Mode formation (obligatoire)
 

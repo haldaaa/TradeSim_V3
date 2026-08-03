@@ -1,5 +1,37 @@
 # CHANGELOG
 
+## [1.8.0] — Page Configuration compréhensible — 2026-08-03
+
+Les réglages étaient 25 boîtes à chiffres sans contexte : « Taux de restock : 0,3 » ne
+disait ni 30 % de quoi, ni ce qui changeait si on montait la valeur.
+
+### Added
+- `app/config/settings_catalog.py` : catalogue des réglages du socle — libellé, unité,
+  explication et **exemple concret calculé à partir des valeurs en vigueur**. L'exemple est
+  une fonction, pas une phrase figée : changer le stock maximum recalcule tout seul
+  « 0,30 × 500 = +150 unités par produit et par tick »
+- Chaque réglage affiche désormais son unité, ce qu'il fait, et sa traduction en français :
+  « 0,60 → environ 6 entreprises sur 10 achètent à chaque tick », « un Café à 8 € passerait
+  entre 8,80 € et 12,00 € », « un fournisseur à 400 unités tomberait entre 160 et 320 »
+- Les paires min/max sont réunies **sur une seule ligne** au lieu de deux réglages
+  d'apparence indépendante
+- Le tableau des événements gagne une colonne « Effet » qui dit ce que chaque type provoque
+- `tests/unit/test_settings_catalog.py` : 10 tests — cohérence du catalogue avec l'objet
+  settings et avec l'API de configuration (un champ affiché doit être acceptés par
+  `PUT /api/config`), et vérification que chaque exemple se calcule sans erreur
+
+### Changed
+- La page Configuration est **entièrement générée** : réglages du socle depuis le
+  catalogue, règles optionnelles depuis leur registre. Ajouter un réglage ou une règle
+  n'exige plus de toucher au gabarit
+- `dynamic_entity_creation_enabled` sort du groupe « Événements », où il n'avait rien à
+  faire, pour un groupe « Création dynamique d'entités »
+
+### Fixed
+- Les erreurs de validation s'affichaient `[object Object]` : les erreurs de schéma
+  arrivent en liste, pas en texte. Le message nomme désormais le champ fautif et explique
+  le problème
+
 ## [1.7.0] — Règles de gameplay réellement enfichables — 2026-08-02
 
 Une règle optionnelle pouvait déjà être coupée à chaud, mais restait soudée au code :

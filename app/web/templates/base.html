@@ -4,7 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}TradeSim{% endblock %}</title>
-  <link rel="stylesheet" href="/static/css/style.css">
+  {# ?v= forces browsers to fetch the stylesheet again after a release #}
+  <link rel="stylesheet" href="/static/css/style.css?v={{ app_version }}">
 </head>
 <body>
   <header>

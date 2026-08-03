@@ -1,7 +1,13 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
+from sqlmodel import Session
 
 from app.api.schemas.simulation import ConfigResponse, ConfigUpdateRequest
 from app.config.settings import settings
+from app.domain.optional_rules import RULE_REGISTRY
+from app.logging.business_log import log_event
+from app.logging.setup import get_tech_logger
+from app.persistence.database import get_session
+from app.simulation.state import simulation_state
 
 router = APIRouter(prefix="/config", tags=["config"])
 
@@ -41,6 +47,9 @@ def get_config():
         supplier_restock_rate=settings.supplier_restock_rate,
         customer_consumption_rate_min=settings.customer_consumption_rate_min,
         customer_consumption_rate_max=settings.customer_consumption_rate_max,
+        operating_costs_enabled=settings.operating_costs_enabled,
+        company_operating_cost=settings.company_operating_cost,
+        operating_cost_period_ticks=settings.operating_cost_period_ticks,
         max_concurrent_events=settings.max_concurrent_events,
         inflation_factor_min=settings.inflation_factor_min,
         inflation_factor_max=settings.inflation_factor_max,
@@ -69,16 +78,56 @@ def get_config():
 
 
 @router.put("", response_model=ConfigResponse)
-def update_config(body: ConfigUpdateRequest):
+def update_config(body: ConfigUpdateRequest, session: Session = Depends(get_session)):
     """
     Update simulation parameters at runtime (in-memory only — not persisted to .env).
     Changes take effect on the next tick.
+
+    Switching an optional rule on or off is written to the journal: the market
+    behaviour changes at that instant, and one must be able to tell afterwards
+    why the curves changed shape.
     """
     updates = body.model_dump(exclude_none=True)
     _validate_against_current(updates)
+
+    before = {
+        rule.id: getattr(settings, rule.enabled_setting, None)
+        for rule in RULE_REGISTRY.values()
+    }
 
     for field, value in updates.items():
         if hasattr(settings, field):
             object.__setattr__(settings, field, value)
 
+    _log_rule_toggles(session, before)
+
     return get_config()
+
+
+def _log_rule_toggles(session: Session, before: dict) -> None:
+    """
+    Write a journal entry for every optional rule that just changed state.
+
+    Best effort on purpose: the configuration lives in memory and must stay
+    editable even if the database is unavailable. A failed journal write is
+    reported but never prevents the setting from being applied.
+    """
+    for rule in RULE_REGISTRY.values():
+        now = getattr(settings, rule.enabled_setting, None)
+        if before.get(rule.id) == now:
+            continue
+        try:
+            log_event(
+                session,
+                simulation_state.current_tick,
+                "warning",
+                f"⚙️ Règle {'activée' if now else 'désactivée'} : {rule.label}",
+                run_id=simulation_state.current_run_id,
+                rule=rule.id,
+                category=rule.category,
+                enabled=bool(now),
+            )
+        except Exception as exc:  # noqa: BLE001 — never block a config change
+            get_tech_logger().warning(
+                "tradesim.config.rule_toggle_log_failed", rule=rule.id, error=str(exc),
+            )

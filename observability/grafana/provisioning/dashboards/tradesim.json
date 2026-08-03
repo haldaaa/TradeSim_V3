@@ -5,74 +5,312 @@
   "refresh": "5s",
   "schemaVersion": 39,
   "editable": true,
-  "time": { "from": "now-15m", "to": "now" },
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
   "panels": [
-    { "id": 100, "type": "row", "title": "Vue d'ensemble", "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 }, "collapsed": false, "panels": [] },
-
+    {
+      "id": 100,
+      "type": "row",
+      "title": "Vue d'ensemble",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "collapsed": false,
+      "panels": []
+    },
     {
       "id": 1,
       "type": "stat",
       "title": "Entreprises actives",
       "description": "Nombre d'entreprises encore en vie. Elles disparaissent par faillite (budget sous le seuil) et apparaissent par création dynamique. Plafond : max_companies (30).",
-      "gridPos": { "h": 5, "w": 6, "x": 0, "y": 1 },
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "targets": [{ "refId": "A", "expr": "tradesim_active_companies", "legendFormat": "Entreprises" }],
-      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "graphMode": "area", "colorMode": "value", "textMode": "auto", "justifyMode": "auto" },
-      "fieldConfig": { "defaults": { "unit": "short", "decimals": 0, "color": { "mode": "fixed", "fixedColor": "#F97316" } }, "overrides": [] }
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 0,
+        "y": 1
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "tradesim_active_companies",
+          "legendFormat": "Entreprises"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "area",
+        "colorMode": "value",
+        "textMode": "auto",
+        "justifyMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#F97316"
+          }
+        },
+        "overrides": []
+      }
     },
     {
       "id": 2,
       "type": "stat",
       "title": "Fournisseurs actifs",
       "description": "Fournisseurs en activité. Ils ne font pas faillite : ce nombre ne peut que monter, par création dynamique, jusqu'au plafond max_suppliers (15).",
-      "gridPos": { "h": 5, "w": 6, "x": 6, "y": 1 },
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "targets": [{ "refId": "A", "expr": "tradesim_active_suppliers", "legendFormat": "Fournisseurs" }],
-      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "graphMode": "area", "colorMode": "value", "textMode": "auto", "justifyMode": "auto" },
-      "fieldConfig": { "defaults": { "unit": "short", "decimals": 0, "color": { "mode": "fixed", "fixedColor": "#10B981" } }, "overrides": [] }
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 6,
+        "y": 1
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "tradesim_active_suppliers",
+          "legendFormat": "Fournisseurs"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "area",
+        "colorMode": "value",
+        "textMode": "auto",
+        "justifyMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#10B981"
+          }
+        },
+        "overrides": []
+      }
     },
     {
       "id": 3,
       "type": "stat",
       "title": "Transactions totales",
       "description": "Somme des achats fournisseurs (B2B) et des ventes clients (B2C) depuis le début de la partie. Compteur remis à zéro à chaque Stop.",
-      "gridPos": { "h": 5, "w": 6, "x": 12, "y": 1 },
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "targets": [{ "refId": "A", "expr": "tradesim_b2b_transactions_total + tradesim_b2c_transactions_total", "legendFormat": "Transactions" }],
-      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "graphMode": "area", "colorMode": "value", "textMode": "auto", "justifyMode": "auto" },
-      "fieldConfig": { "defaults": { "unit": "short", "decimals": 0, "color": { "mode": "fixed", "fixedColor": "#0EA5E9" } }, "overrides": [] }
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 12,
+        "y": 1
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "tradesim_b2b_transactions_total + tradesim_b2c_transactions_total",
+          "legendFormat": "Transactions"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "area",
+        "colorMode": "value",
+        "textMode": "auto",
+        "justifyMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#0EA5E9"
+          }
+        },
+        "overrides": []
+      }
     },
     {
       "id": 4,
       "type": "stat",
       "title": "Faillites (cumul)",
       "description": "Entreprises désactivées parce que leur budget est passé sous company_bankruptcy_threshold (100 €). Une faillite est définitive pour la partie en cours.",
-      "gridPos": { "h": 5, "w": 6, "x": 18, "y": 1 },
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "targets": [{ "refId": "A", "expr": "tradesim_bankruptcies_total", "legendFormat": "Faillites" }],
-      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "graphMode": "none", "colorMode": "value", "textMode": "auto", "justifyMode": "auto" },
-      "fieldConfig": { "defaults": { "unit": "short", "decimals": 0, "color": { "mode": "fixed", "fixedColor": "#EF4444" } }, "overrides": [] }
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 18,
+        "y": 1
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "tradesim_bankruptcies_total",
+          "legendFormat": "Faillites"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "auto",
+        "justifyMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#EF4444"
+          }
+        },
+        "overrides": []
+      }
     },
-
-    { "id": 101, "type": "row", "title": "Activité du marché", "gridPos": { "h": 1, "w": 24, "x": 0, "y": 6 }, "collapsed": false, "panels": [] },
-
+    {
+      "id": 101,
+      "type": "row",
+      "title": "Activité du marché",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 6
+      },
+      "collapsed": false,
+      "panels": []
+    },
     {
       "id": 5,
       "type": "timeseries",
       "title": "Transactions par minute",
       "description": "Le débit du marché. rate() convertit les compteurs cumulés en vitesse, ×60 pour une lecture par minute. Les ventes clients (B2C) sont normalement bien plus nombreuses que les achats fournisseurs (B2B) : le marché consomme chaque tick, les entreprises n'achètent qu'avec une probabilité de 60 %.",
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 7 },
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
-        { "refId": "A", "expr": "rate(tradesim_b2c_transactions_total[1m]) * 60", "legendFormat": "Ventes clients (B2C)" },
-        { "refId": "B", "expr": "rate(tradesim_b2b_transactions_total[1m]) * 60", "legendFormat": "Achats fournisseurs (B2B)" }
+        {
+          "refId": "A",
+          "expr": "rate(tradesim_b2c_transactions_total[1m]) * 60",
+          "legendFormat": "Ventes clients (B2C)"
+        },
+        {
+          "refId": "B",
+          "expr": "rate(tradesim_b2b_transactions_total[1m]) * 60",
+          "legendFormat": "Achats fournisseurs (B2B)"
+        }
       ],
-      "options": { "legend": { "displayMode": "table", "placement": "bottom", "showLegend": true, "calcs": ["mean", "max", "lastNotNull"] }, "tooltip": { "mode": "multi", "sort": "desc" } },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "mean",
+            "max",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
       "fieldConfig": {
-        "defaults": { "unit": "short", "min": 0, "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "lineWidth": 2, "fillOpacity": 14, "showPoints": "never", "spanNulls": true } },
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 14,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
         "overrides": [
-          { "matcher": { "id": "byName", "options": "Ventes clients (B2C)" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#0EA5E9" } }] },
-          { "matcher": { "id": "byName", "options": "Achats fournisseurs (B2B)" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#10B981" } }] }
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Ventes clients (B2C)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#0EA5E9"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Achats fournisseurs (B2B)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#10B981"
+                }
+              }
+            ]
+          }
         ]
       }
     },
@@ -81,32 +319,153 @@
       "type": "timeseries",
       "title": "Événements déclenchés par minute",
       "description": "Fréquence de déclenchement, tous types confondus. Chaque type a sa propre probabilité par tick (voir la page Règles). Le détail par type est plus bas.",
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 7 },
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "targets": [{ "refId": "A", "expr": "rate(tradesim_events_triggered_total[1m]) * 60", "legendFormat": "Événements / min" }],
-      "options": { "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "single", "sort": "none" } },
-      "fieldConfig": { "defaults": { "unit": "short", "min": 0, "color": { "mode": "fixed", "fixedColor": "#8B5CF6" }, "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "lineWidth": 2, "fillOpacity": 14, "showPoints": "never", "spanNulls": true } }, "overrides": [] }
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(tradesim_events_triggered_total[1m]) * 60",
+          "legendFormat": "Événements / min"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#8B5CF6"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 14,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      }
     },
-
-    { "id": 102, "type": "row", "title": "Économie — l'argent qui circule", "gridPos": { "h": 1, "w": 24, "x": 0, "y": 15 }, "collapsed": false, "panels": [] },
-
+    {
+      "id": 102,
+      "type": "row",
+      "title": "Économie — l'argent qui circule",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 15
+      },
+      "collapsed": false,
+      "panels": []
+    },
     {
       "id": 7,
       "type": "timeseries",
       "title": "Flux d'argent par minute",
       "description": "Ce que le marché encaisse (ventes aux clients) face à ce qu'il dépense (achats aux fournisseurs). L'écart entre les deux courbes, c'est la marge dégagée par les entreprises. Un embargo ou une rupture fait plonger les deux courbes ; une inflation fait monter les dépenses avant les recettes.",
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": {
+        "h": 8,
+        "w": 9,
+        "x": 0,
+        "y": 16
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
-        { "refId": "A", "expr": "rate(tradesim_b2c_revenue_eur_total[1m]) * 60", "legendFormat": "Recettes clients" },
-        { "refId": "B", "expr": "rate(tradesim_b2b_spending_eur_total[1m]) * 60", "legendFormat": "Dépenses fournisseurs" }
+        {
+          "refId": "A",
+          "expr": "rate(tradesim_b2c_revenue_eur_total[1m]) * 60",
+          "legendFormat": "Recettes clients"
+        },
+        {
+          "refId": "B",
+          "expr": "rate(tradesim_b2b_spending_eur_total[1m]) * 60",
+          "legendFormat": "Dépenses fournisseurs"
+        }
       ],
-      "options": { "legend": { "displayMode": "table", "placement": "bottom", "showLegend": true, "calcs": ["mean", "lastNotNull"] }, "tooltip": { "mode": "multi", "sort": "desc" } },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "mean",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
       "fieldConfig": {
-        "defaults": { "unit": "currencyEUR", "min": 0, "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "lineWidth": 2, "fillOpacity": 12, "showPoints": "never", "spanNulls": true } },
+        "defaults": {
+          "unit": "currencyEUR",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
         "overrides": [
-          { "matcher": { "id": "byName", "options": "Recettes clients" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#10B981" } }] },
-          { "matcher": { "id": "byName", "options": "Dépenses fournisseurs" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#F97316" } }] }
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Recettes clients"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#10B981"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Dépenses fournisseurs"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#F97316"
+                }
+              }
+            ]
+          }
         ]
       }
     },
@@ -114,150 +473,962 @@
       "id": 8,
       "type": "timeseries",
       "title": "Trésorerie des entreprises",
-      "description": "Somme des budgets de toutes les entreprises actives. C'est l'indicateur AVANCÉ de la santé du marché : quand cette courbe fléchit, les faillites suivent quelques ticks plus tard. Attention, elle baisse aussi mécaniquement quand une entreprise fait faillite (son budget sort du total).",
-      "gridPos": { "h": 8, "w": 7, "x": 12, "y": 16 },
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "targets": [{ "refId": "A", "expr": "tradesim_company_budget_eur", "legendFormat": "Trésorerie totale" }],
-      "options": { "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "single", "sort": "none" } },
-      "fieldConfig": { "defaults": { "unit": "currencyEUR", "color": { "mode": "fixed", "fixedColor": "#0EA5E9" }, "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "lineWidth": 2, "fillOpacity": 12, "showPoints": "never", "spanNulls": true } }, "overrides": [] }
+      "description": "Somme des budgets de toutes les entreprises actives. C'est l'indicateur AVANCÉ de la santé du marché : quand cette courbe fléchit, les faillites suivent quelques ticks plus tard. Attention, elle baisse aussi mécaniquement quand une entreprise fait faillite (son budget sort du total). Avec la règle « Charges d'exploitation » active, on distingue les marches descendantes à chaque échéance.",
+      "gridPos": {
+        "h": 8,
+        "w": 4,
+        "x": 16,
+        "y": 16
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "tradesim_company_budget_eur",
+          "legendFormat": "Trésorerie totale"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyEUR",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#0EA5E9"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 19,
+      "type": "timeseries",
+      "title": "Charges d'exploitation prélevées",
+      "description": "Règle optionnelle « Charges d'exploitation » : à chaque échéance (tous les N ticks), chaque entreprise active paie un montant fixe. Les pics périodiques sont les échéances ; leur hauteur = montant × nombre d'entreprises encore en vie. C'est la seule sortie d'argent du marché : sans elle, les trésoreries croissent indéfiniment. La courbe grise indique combien d'entreprises sont passées sous le seuil de faillite à la dernière échéance.",
+      "gridPos": {
+        "h": 8,
+        "w": 7,
+        "x": 9,
+        "y": 16
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "increase(tradesim_operating_costs_eur_total[1m])",
+          "legendFormat": "Charges prélevées / min"
+        },
+        {
+          "refId": "B",
+          "expr": "tradesim_companies_insolvent_at_levy",
+          "legendFormat": "Insolvables à l'échéance"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyEUR",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 14,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Charges prélevées / min"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#F59E0B"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Insolvables à l'échéance"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#78716C"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": 9,
       "type": "stat",
       "title": "Budget moyen",
       "description": "Trésorerie totale ÷ nombre d'entreprises actives. À comparer au total : si le total tient mais que la moyenne s'effondre, c'est que la richesse se concentre sur quelques entreprises.",
-      "gridPos": { "h": 8, "w": 5, "x": 19, "y": 16 },
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "targets": [{ "refId": "A", "expr": "tradesim_company_budget_avg_eur", "legendFormat": "Budget moyen" }],
-      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "graphMode": "area", "colorMode": "value", "textMode": "auto", "justifyMode": "auto" },
-      "fieldConfig": { "defaults": { "unit": "currencyEUR", "decimals": 0, "color": { "mode": "fixed", "fixedColor": "#8B5CF6" } }, "overrides": [] }
+      "gridPos": {
+        "h": 8,
+        "w": 4,
+        "x": 20,
+        "y": 16
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "tradesim_company_budget_avg_eur",
+          "legendFormat": "Budget moyen"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "area",
+        "colorMode": "value",
+        "textMode": "auto",
+        "justifyMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyEUR",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#8B5CF6"
+          }
+        },
+        "overrides": []
+      }
     },
-
-    { "id": 103, "type": "row", "title": "Prix — l'effet des événements d'inflation", "gridPos": { "h": 1, "w": 24, "x": 0, "y": 24 }, "collapsed": false, "panels": [] },
-
+    {
+      "id": 20,
+      "type": "state-timeline",
+      "title": "Régime — règles optionnelles actives (frise)",
+      "description": "Quelles règles de gameplay étaient actives, et quand. Vert = activée, gris = désactivée. À lire en parallèle des courbes économiques : une rupture de tendance qui coïncide avec un changement de régime s'explique par la règle, pas par le hasard du marché. Pour un modèle d'apprentissage, c'est la variable qui indique sous quelles conditions chaque tranche de données a été produite.",
+      "gridPos": {
+        "h": 5,
+        "w": 16,
+        "x": 0,
+        "y": 24
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "tradesim_rule_enabled",
+          "legendFormat": "{{rule}}"
+        }
+      ],
+      "options": {
+        "showValue": "never",
+        "mergeValues": true,
+        "alignValue": "left",
+        "rowHeight": 0.85,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#D6D3D1",
+                "value": null
+              },
+              {
+                "color": "#10B981",
+                "value": 1
+              }
+            ]
+          },
+          "custom": {
+            "fillOpacity": 80,
+            "lineWidth": 0
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "désactivée",
+                  "index": 0
+                },
+                "1": {
+                  "text": "activée",
+                  "index": 1
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 103,
+      "type": "row",
+      "title": "Prix — l'effet des événements d'inflation",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 29
+      },
+      "collapsed": false,
+      "panels": []
+    },
     {
       "id": 10,
       "type": "timeseries",
       "title": "Prix effectif par produit",
       "description": "Le prix réellement pratiqué pour chacun des 12 produits. Les paliers visibles sont les événements d'inflation : le prix saute (×1.1 à ×1.5) pendant inflation_duration_ticks, puis retombe exactement au prix de base. Si un produit et sa catégorie sont inflatés en même temps, le multiplicateur le plus fort l'emporte.",
-      "gridPos": { "h": 9, "w": 16, "x": 0, "y": 25 },
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "targets": [{ "refId": "A", "expr": "tradesim_product_price_eur", "legendFormat": "{{product}}" }],
-      "options": { "legend": { "displayMode": "table", "placement": "right", "showLegend": true, "calcs": ["lastNotNull", "max"] }, "tooltip": { "mode": "multi", "sort": "desc" } },
-      "fieldConfig": { "defaults": { "unit": "currencyEUR", "min": 0, "custom": { "drawStyle": "line", "lineInterpolation": "stepAfter", "lineWidth": 2, "fillOpacity": 0, "showPoints": "never", "spanNulls": true } }, "overrides": [] }
+      "gridPos": {
+        "h": 9,
+        "w": 16,
+        "x": 0,
+        "y": 30
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "tradesim_product_price_eur",
+          "legendFormat": "{{product}}"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyEUR",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "stepAfter",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      }
     },
     {
       "id": 11,
       "type": "timeseries",
       "title": "Indice des prix (100 = prix de base)",
       "description": "L'inflation du marché entier en un seul chiffre : moyenne des prix effectifs rapportée à la moyenne des prix de base. 100 = aucun événement d'inflation en cours. 115 = le marché est 15 % plus cher que sa référence.",
-      "gridPos": { "h": 9, "w": 8, "x": 16, "y": 25 },
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 16,
+        "y": 30
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
-        { "refId": "A", "expr": "tradesim_price_index", "legendFormat": "Indice" },
-        { "refId": "B", "expr": "tradesim_products_under_inflation", "legendFormat": "Produits inflatés" }
+        {
+          "refId": "A",
+          "expr": "tradesim_price_index",
+          "legendFormat": "Indice"
+        },
+        {
+          "refId": "B",
+          "expr": "tradesim_products_under_inflation",
+          "legendFormat": "Produits inflatés"
+        }
       ],
-      "options": { "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "none" } },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
       "fieldConfig": {
-        "defaults": { "unit": "short", "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "lineWidth": 2, "fillOpacity": 10, "showPoints": "never", "spanNulls": true } },
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
         "overrides": [
-          { "matcher": { "id": "byName", "options": "Indice" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#F59E0B" } }] },
-          { "matcher": { "id": "byName", "options": "Produits inflatés" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#78716C" } }, { "id": "custom.fillOpacity", "value": 0 }] }
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Indice"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#F59E0B"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Produits inflatés"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#78716C"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              }
+            ]
+          }
         ]
       }
     },
-
-    { "id": 104, "type": "row", "title": "Stocks — l'offre disponible", "gridPos": { "h": 1, "w": 24, "x": 0, "y": 34 }, "collapsed": false, "panels": [] },
-
+    {
+      "id": 104,
+      "type": "row",
+      "title": "Stocks — l'offre disponible",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 39
+      },
+      "collapsed": false,
+      "panels": []
+    },
     {
       "id": 12,
       "type": "timeseries",
       "title": "Stock fournisseurs par catégorie",
       "description": "Unités disponibles chez les fournisseurs, regroupées par catégorie. La pente montante régulière est le restock automatique (+30 % du stock max par tick). Les chutes brutales sont les événements de baisse de stock (−20 à −60 %). Un plateau signifie que les fournisseurs sont au plafond supplier_stock_max.",
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 35 },
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "targets": [{ "refId": "A", "expr": "tradesim_supplier_stock_units", "legendFormat": "{{category}}" }],
-      "options": { "legend": { "displayMode": "table", "placement": "bottom", "showLegend": true, "calcs": ["lastNotNull", "min"] }, "tooltip": { "mode": "multi", "sort": "desc" } },
-      "fieldConfig": { "defaults": { "unit": "short", "min": 0, "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "lineWidth": 2, "fillOpacity": 14, "showPoints": "never", "spanNulls": true } }, "overrides": [] }
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 40
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "tradesim_supplier_stock_units",
+          "legendFormat": "{{category}}"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull",
+            "min"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 14,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      }
     },
     {
       "id": 13,
       "type": "timeseries",
       "title": "Inventaire des entreprises",
       "description": "Unités stockées par les entreprises, en attente de revente au marché client. C'est le tampon entre l'offre et la demande : s'il gonfle continuellement, les entreprises achètent plus vite que le marché ne consomme (plafond company_inventory_max par entreprise).",
-      "gridPos": { "h": 8, "w": 7, "x": 12, "y": 35 },
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "targets": [{ "refId": "A", "expr": "tradesim_company_inventory_units", "legendFormat": "Unités en stock" }],
-      "options": { "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "single", "sort": "none" } },
-      "fieldConfig": { "defaults": { "unit": "short", "min": 0, "color": { "mode": "fixed", "fixedColor": "#8B5CF6" }, "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "lineWidth": 2, "fillOpacity": 14, "showPoints": "never", "spanNulls": true } }, "overrides": [] }
+      "gridPos": {
+        "h": 8,
+        "w": 7,
+        "x": 12,
+        "y": 40
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "tradesim_company_inventory_units",
+          "legendFormat": "Unités en stock"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#8B5CF6"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 14,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      }
     },
     {
       "id": 14,
       "type": "stat",
       "title": "Ruptures de stock",
       "description": "Produits dont le stock est à zéro chez TOUS les fournisseurs — impossibles à acheter, même sans embargo. Zéro est la valeur saine ; une valeur élevée signale une pénurie durable (souvent après une baisse de stock sur une catégorie).",
-      "gridPos": { "h": 8, "w": 5, "x": 19, "y": 35 },
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "targets": [{ "refId": "A", "expr": "tradesim_products_out_of_stock", "legendFormat": "Ruptures" }],
-      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "graphMode": "area", "colorMode": "background", "textMode": "auto", "justifyMode": "auto" },
+      "gridPos": {
+        "h": 8,
+        "w": 5,
+        "x": 19,
+        "y": 40
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "tradesim_products_out_of_stock",
+          "legendFormat": "Ruptures"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "area",
+        "colorMode": "background",
+        "textMode": "auto",
+        "justifyMode": "auto"
+      },
       "fieldConfig": {
         "defaults": {
-          "unit": "short", "decimals": 0,
-          "color": { "mode": "thresholds" },
-          "thresholds": { "mode": "absolute", "steps": [ { "color": "#10B981", "value": null }, { "color": "#F59E0B", "value": 1 }, { "color": "#EF4444", "value": 4 } ] }
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#10B981",
+                "value": null
+              },
+              {
+                "color": "#F59E0B",
+                "value": 1
+              },
+              {
+                "color": "#EF4444",
+                "value": 4
+              }
+            ]
+          }
         },
         "overrides": []
       }
     },
-
-    { "id": 105, "type": "row", "title": "Événements & frictions", "gridPos": { "h": 1, "w": 24, "x": 0, "y": 43 }, "collapsed": false, "panels": [] },
-
+    {
+      "id": 105,
+      "type": "row",
+      "title": "Événements & frictions",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 48
+      },
+      "collapsed": false,
+      "panels": []
+    },
     {
       "id": 15,
       "type": "timeseries",
       "title": "Événements actifs par type",
       "description": "Quels événements perturbent le marché en ce moment. Aires empilées : la hauteur totale est plafonnée par max_concurrent_events (2 par défaut). Les baisses de stock n'apparaissent jamais ici : leur effet est immédiat, elles ne restent pas actives.",
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 44 },
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "targets": [{ "refId": "A", "expr": "tradesim_events_active", "legendFormat": "{{type}}" }],
-      "options": { "legend": { "displayMode": "table", "placement": "right", "showLegend": true, "calcs": ["lastNotNull"] }, "tooltip": { "mode": "multi", "sort": "desc" } },
-      "fieldConfig": { "defaults": { "unit": "short", "min": 0, "custom": { "drawStyle": "line", "lineInterpolation": "stepAfter", "lineWidth": 1, "fillOpacity": 45, "showPoints": "never", "spanNulls": true, "stacking": { "mode": "normal", "group": "A" } } }, "overrides": [] }
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 49
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "tradesim_events_active",
+          "legendFormat": "{{type}}"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "stepAfter",
+            "lineWidth": 1,
+            "fillOpacity": 45,
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      }
     },
     {
       "id": 16,
       "type": "timeseries",
       "title": "Achats refusés par minute (et pourquoi)",
       "description": "Les occasions manquées : tentatives d'achat rejetées par les règles métier. « budget » = l'entreprise n'a pas les moyens (marché appauvri), « stock » = le fournisseur n'a pas la quantité (offre insuffisante), « inventory » = l'entrepôt de l'entreprise est plein. Les produits sous embargo n'apparaissent pas ici : ils sont écartés avant même la tentative.",
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 44 },
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "targets": [{ "refId": "A", "expr": "rate(tradesim_purchases_blocked_total[1m]) * 60", "legendFormat": "{{reason}}" }],
-      "options": { "legend": { "displayMode": "table", "placement": "bottom", "showLegend": true, "calcs": ["mean", "lastNotNull"] }, "tooltip": { "mode": "multi", "sort": "desc" } },
-      "fieldConfig": { "defaults": { "unit": "short", "min": 0, "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "lineWidth": 2, "fillOpacity": 20, "showPoints": "never", "spanNulls": true, "stacking": { "mode": "normal", "group": "A" } } }, "overrides": [] }
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 49
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(tradesim_purchases_blocked_total[1m]) * 60",
+          "legendFormat": "{{reason}}"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "mean",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 20,
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      }
     },
-
-    { "id": 106, "type": "row", "title": "Moteur — santé technique", "gridPos": { "h": 1, "w": 24, "x": 0, "y": 52 }, "collapsed": false, "panels": [] },
-
+    {
+      "id": 106,
+      "type": "row",
+      "title": "Moteur — santé technique",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 57
+      },
+      "collapsed": false,
+      "panels": []
+    },
     {
       "id": 17,
       "type": "timeseries",
       "title": "Cadence — ticks par minute",
       "description": "Avec tick_duration_seconds = 3, la cadence théorique est de 20 ticks/min. En pratique elle est plus basse : un cycle dure 3 s d'attente PLUS le temps de calcul du tick. L'écart mesure donc directement le coût du moteur.",
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 53 },
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "targets": [{ "refId": "A", "expr": "rate(tradesim_ticks_total[1m]) * 60", "legendFormat": "Ticks / min" }],
-      "options": { "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "single", "sort": "none" } },
-      "fieldConfig": { "defaults": { "unit": "short", "min": 0, "color": { "mode": "fixed", "fixedColor": "#78716C" }, "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "lineWidth": 2, "fillOpacity": 10, "showPoints": "never", "spanNulls": true } }, "overrides": [] }
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 58
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(tradesim_ticks_total[1m]) * 60",
+          "legendFormat": "Ticks / min"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#78716C"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      }
     },
     {
       "id": 18,
       "type": "timeseries",
       "title": "Durée d'un tick",
       "description": "Temps de calcul d'un tick complet (les 8 étapes du cycle). Cette courbe monte à mesure que la base de données grossit — c'est elle qui explique la baisse de cadence ci-contre. Si elle approche tick_duration_seconds, le moteur ne tient plus le rythme demandé.",
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 53 },
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "targets": [{ "refId": "A", "expr": "tradesim_tick_duration_ms", "legendFormat": "Durée du tick" }],
-      "options": { "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "single", "sort": "none" } },
-      "fieldConfig": { "defaults": { "unit": "ms", "min": 0, "color": { "mode": "fixed", "fixedColor": "#EF4444" }, "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "lineWidth": 2, "fillOpacity": 12, "showPoints": "never", "spanNulls": true } }, "overrides": [] }
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 58
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "tradesim_tick_duration_ms",
+          "legendFormat": "Durée du tick"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#EF4444"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 21,
+      "type": "timeseries",
+      "title": "Dispersion fiscale",
+      "description": "Toutes les entreprises démarrent au taux 1.0 et paient donc le même montant. Un écart entre le taux moyen et le taux maximum signale qu'un événement fiscal a frappé une entreprise en particulier : elle paie davantage que les autres à chaque échéance. La courbe grise compte les entreprises au-dessus du taux standard. Le détail de qui a payé quoi est dans GET /api/companies/charges.",
+      "gridPos": {
+        "h": 5,
+        "w": 8,
+        "x": 16,
+        "y": 24
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "tradesim_tax_rate_avg",
+          "legendFormat": "Taux moyen"
+        },
+        {
+          "refId": "B",
+          "expr": "tradesim_tax_rate_max",
+          "legendFormat": "Taux maximum"
+        },
+        {
+          "refId": "C",
+          "expr": "tradesim_companies_taxed_above_standard",
+          "legendFormat": "Entreprises surtaxées"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "stepAfter",
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Taux moyen"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#F59E0B"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Taux maximum"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#EF4444"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Entreprises surtaxées"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#78716C"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

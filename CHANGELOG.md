@@ -1,5 +1,140 @@
 # CHANGELOG
 
+## [1.7.0] — Règles de gameplay réellement enfichables — 2026-08-02
+
+Une règle optionnelle pouvait déjà être coupée à chaud, mais restait soudée au code :
+elle touchait 17 fichiers, et supprimer son module empêchait l'application de démarrer.
+Ce n'est plus le cas.
+
+### Changed
+- **Le moteur ne connaît plus aucune règle par son nom.** Il ouvre des points d'accroche
+  (`HOOK_AFTER_RESTOCK`, `HOOK_AFTER_PURCHASES`, `HOOK_AFTER_SALES`, `HOOK_END_OF_TICK`)
+  et exécute ce qui y est branché
+- **Une règle vit désormais dans un seul fichier** (`app/simulation/rules/<règle>.py`) :
+  description, paramètres, comportement et métriques réunis. Le dossier est parcouru
+  automatiquement au démarrage — déposer un fichier ajoute une règle, le supprimer l'enlève
+- **La section « Règles optionnelles » de la page Configuration est générée** depuis le
+  registre (le type de champ est déduit de la valeur) — une nouvelle règle n'ajoute plus
+  aucun HTML
+- **Les métriques appartiennent aux règles** : `increment_rule_counter()` /
+  `set_rule_gauge()` remplacent les champs codés en dur et disparaissent avec la règle.
+  Les noms exposés sont inchangés, les panneaux Grafana existants continuent de fonctionner
+
+### Added
+- Garde-fous à l'enregistrement : point d'accroche inconnu, catégorie inconnue et doublon
+  sont refusés au démarrage, bruyamment
+- Isolation des pannes : une règle qui lève une exception est journalisée et ignorée —
+  une règle optionnelle défaillante ne peut pas faire tomber le tick
+
+### Verified
+- **Test de détachabilité** : le fichier de la règle « charges d'exploitation » a été
+  physiquement supprimé et l'application reconstruite → démarrage normal, simulation
+  fonctionnelle (370 transactions), quatre pages en 200, aucune erreur, métriques de la
+  règle simplement absentes. Fichier restauré → retour à l'identique
+- 106 tests, dont la couverture du mécanisme lui-même (règle activée/désactivée, règle
+  défaillante isolée, refus des enregistrements invalides)
+
+### Notes
+- Restent volontairement attachés au socle : les migrations de base de données (conçues
+  génériques — `charge_type` accueille toute sortie d'argent) et les paramètres de
+  `settings.py` (inertes si la règle est absente)
+
+## [1.6.0] — Règles optionnelles + charges d'exploitation — 2026-07-31
+
+### Added
+- **Registre de règles optionnelles** (`app/domain/optional_rules.py`) : chaque règle de
+  gameplay activable en cours de partie y est décrite une seule fois (identifiant,
+  catégorie, description, point d'insertion dans le cycle, paramètres). Cette description
+  alimente la page de configuration, la page des règles et les métriques — source de
+  vérité unique. Six catégories : `economy`, `supply`, `demand`, `competition`, `chaos`,
+  `lifecycle`
+- **Règle « Charges d'exploitation »** (catégorie `economy`, activée par défaut) : toutes
+  les 10 ticks, chaque entreprise active paie 150 €. Première et seule sortie d'argent du
+  marché ; sans elle les trésoreries croissaient indéfiniment (31 M€ mesurés, 11 faillites
+  sur 3 834 ticks). Prélèvement synchronisé, placé après les ventes et avant le contrôle
+  des faillites
+- Métriques : `operating_costs_eur_total`, `operating_cost_levies_total`,
+  `companies_insolvent_at_levy`, et `rule_enabled{rule, category}` — cette dernière permet
+  de repérer dans Grafana quand une règle a été activée, et donne à un modèle
+  d'apprentissage le régime sous lequel les données ont été produites
+- Page `/rules` : section « Règles optionnelles » **générée depuis le registre**, avec
+  l'état courant de chaque règle et ses paramètres
+- Page `/config` : section « Règles optionnelles — Économie »
+- Panneau Grafana « Charges d'exploitation prélevées » dans la section Économie
+- `docs/simulation-rules.md` : spécification complète de la règle et du mécanisme
+
+### Changed
+- Le cycle du tick compte une étape de plus (3 bis), franchie uniquement aux échéances
+- `app/simulation/engine.py` : le journal de tick porte le montant prélevé
+
+### Tests
+- `tests/unit/test_operating_costs.py` : 14 tests (calendrier des échéances, bascule à
+  chaud, cohérence du registre avec les settings, métriques)
+- `tests/unit/test_company_charges.py` : 8 tests (cumul par entreprise, classement,
+  isolation entre parties, survie de l'historique à la suppression d'une entreprise)
+- 85 tests au total
+
+- Journalisation des bascules de règle (`⚙️ Règle activée/désactivée : …`) avec les champs
+  structurés `rule`, `category`, `enabled` — on peut retrouver après coup pourquoi les
+  courbes ont changé de forme
+- Panneau Grafana « Régime — règles optionnelles actives » (frise temporelle) : quelles
+  règles étaient actives et quand, à lire en parallèle des courbes économiques
+- **Table `company_charges`** (migration Alembic 0003) : une ligne par entreprise et par
+  échéance — le registre qui permet de savoir combien telle entreprise a payé et quand,
+  ce que les métriques agrégées ne peuvent pas dire. `company_id` sans clé étrangère et
+  nom dénormalisé, pour que l'historique survive à la suppression des entreprises au Stop ;
+  champ `charge_type` extensible aux futures sorties d'argent
+- Endpoints `GET /api/companies/charges` (classement par montant payé, entreprises
+  disparues incluses) et `GET /api/companies/{id}/charges` (détail échéance par échéance),
+  tous deux avec `?all_runs=true`
+- **Taux d'imposition par entreprise** (migration 0004, colonne `companies.tax_rate`) :
+  `charge = montant global × taux de l'entreprise`. Toutes naissent à 1.0 — tout le monde
+  paie pareil au départ — et de futurs événements fiscaux pourront faire diverger une
+  entreprise sans toucher les autres. Choisi comme **taux** et non comme montant figé pour
+  que le réglage global continue de piloter le marché en préservant les écarts relatifs.
+  Bornes 0.0 à 5.0
+- `apply_tax_rate_change()` : point d'entrée unique pour toute modification de taux, avec
+  **raison obligatoire** et écriture au journal (`🧾 Taux d'imposition majoré : … (raison)`).
+  Un taux ne peut pas bouger sans laisser trace de ce qui s'est passé et pourquoi
+- Les lignes du registre portent désormais `base_amount` et `tax_rate` :
+  `amount = base_amount × tax_rate`, donc une ligne s'explique elle-même des mois plus tard
+- Remise à 1.0 au Stop, comme les budgets et inventaires ; les entreprises dont le taux
+  avait été modifié sont listées dans les logs techniques (`tradesim.reset.tax_rates`)
+- Métriques `tax_rate_avg`, `tax_rate_max`, `companies_taxed_above_standard` et panneau
+  Grafana « Dispersion fiscale »
+- Endpoint `GET /api/companies` : état courant de chaque entreprise, **taux d'imposition
+  inclus** — sans lui, le taux n'était consultable nulle part
+
+### Fixed (audit d'architecture)
+- **Bug de traçabilité** dans la remise à zéro au Stop : les « anciens taux » journalisés
+  valaient tous 1.0, car la liste conservait des références aux objets que la boucle venait
+  de réinitialiser. Les valeurs sont désormais copiées avant la mutation
+- Les invariants de taxation (`DEFAULT_TAX_RATE`, bornes, `clamp_tax_rate()`) vivaient dans
+  `app/simulation/actions.py` ; ils sont remontés dans `app/domain/rules.py`, seule couche
+  prévue pour les invariants métier selon `docs/architecture.md`
+
+### Fixed (audit avant livraison)
+- Les libellés des paramètres étaient codés en dur dans le gabarit de la page Règles : à la
+  deuxième règle, ses paramètres se seraient affichés sans description. Ils sont désormais
+  portés par le registre (`OptionalRule.parameters`), qui devient réellement auto-descriptif
+- Une échéance survenant sans aucune entreprise active incrémentait quand même le compteur
+  d'échéances ; `operating_cost_levies_total` ne compte plus que les échéances ayant
+  effectivement prélevé quelqu'un
+- `tradesim_rule_enabled` disparaissait quand la simulation était arrêtée (la métrique
+  n'était alimentée que pendant un tick). L'état d'une règle relève de la configuration :
+  il est maintenant rafraîchi par l'endpoint `/metrics` lui-même, donc toujours publié
+
+### Verified
+- Calibrage **corrigé après expérimentation** : la valeur théorique (500 €) faisait
+  s'effondrer un marché neuf (8 entreprises → 3 au tick 40) ; 150 € produit une sélection
+  initiale puis un marché stable qui se renouvelle. Détail et méthode dans
+  `docs/simulation-rules.md`
+- **Endurance 500 ticks** : aucune erreur, 50 échéances exactes, durée de tick stable
+  (365–690 ms, sans dérive), renouvellement équilibré (17 faillites / 18 créations).
+  Limite identifiée et documentée : la trésorerie continue de croître, car une charge fixe
+  ne régule pas des profits proportionnels à la part de marché — A1 est nécessaire mais
+  pas suffisante
+
 ## [1.5.0] — Dashboard Grafana intégré au site — 2026-07-29
 
 ### Added

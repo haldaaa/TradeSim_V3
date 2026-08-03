@@ -52,6 +52,14 @@ class CompanyRepository:
             self.session.add(row)
             self.session.commit()
 
+    def update_tax_rate(self, company_id: int, tax_rate: float) -> None:
+        """Persist a company's tax rate. Callers go through apply_tax_rate_change()."""
+        row = self.session.get(CompanyModel, company_id)
+        if row:
+            row.tax_rate = tax_rate
+            self.session.add(row)
+            self.session.commit()
+
     def update_inventory(self, company_id: int, product_id: int, quantity: int) -> None:
         """Update a single inventory entry for a company."""
         row = self.session.exec(

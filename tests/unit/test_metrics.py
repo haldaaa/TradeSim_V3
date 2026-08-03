@@ -57,6 +57,9 @@ def _snapshot(m, **overrides):
     payload = dict(
         budget_total=12345.678,
         budget_avg=1543.2,
+        tax_rate_avg=1.0,
+        tax_rate_max=1.0,
+        companies_taxed_above_standard=0,
         inventory_units=420,
         out_of_stock=2,
         under_inflation=3,

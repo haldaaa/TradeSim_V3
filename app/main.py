@@ -7,6 +7,9 @@ from sqlmodel import text
 
 from app.config.settings import settings
 from app.logging.setup import configure_logging, get_tech_logger
+# Importing this package loads every optional rule found in app/simulation/rules/
+# and registers it. Dropping a file there is all it takes to add a rule.
+from app.simulation import rules as _optional_rules  # noqa: F401
 from app.persistence.database import create_db_and_tables, get_session
 from app.persistence.seed import run_seed
 
@@ -43,7 +46,9 @@ app.mount("/static", StaticFiles(directory="app/web/static"), name="static")
 
 templates = Jinja2Templates(directory="app/web/templates")
 
-from app.api.routes import config, events, logs, metrics, simulation, status, transactions
+from app.api.routes import (
+    companies, config, events, logs, metrics, simulation, status, transactions,
+)
 from app.web.routes import pages
 
 app.include_router(pages.router)
@@ -53,6 +58,7 @@ app.include_router(transactions.router, prefix="/api")
 app.include_router(events.router, prefix="/api")
 app.include_router(logs.router, prefix="/api")
 app.include_router(config.router, prefix="/api")
+app.include_router(companies.router, prefix="/api")
 app.include_router(metrics.router)
 
 

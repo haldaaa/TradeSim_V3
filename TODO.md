@@ -141,6 +141,61 @@ Concepts formation associés : labels/cardinalité, counter vs gauge, `sum by (.
 
 </details>
 
+## Phase 15 — Gameplay : règles optionnelles
+
+Objectif : un marché vivant, imprévisible, qui tourne seul dans la durée
+(cf. catalogue complet des pistes discuté en session du 2026-07-31).
+
+- [x] **Registre de règles optionnelles** — activables à chaud, catégorisées, documentées
+      et observables (`tradesim_rule_enabled`) *(2026-07-31)*
+- [x] **Architecture enfichable** — une règle = un fichier dans `app/simulation/rules/`,
+      chargé automatiquement ; le moteur ne cite aucune règle par son nom ; suppression du
+      fichier vérifiée sans casse *(2026-08-02)*
+- [x] **A1 — Charges d'exploitation** (`economy`) : 150 € toutes les 10 ticks *(2026-07-31)*
+- [x] Registre `company_charges` + taux d'imposition par entreprise (base × taux, 1.0 au
+      départ, bornes 0–5), avec `apply_tax_rate_change()` à raison obligatoire *(2026-08-02)*
+- [ ] **Événement fiscal** : premier événement qui modifie le taux d'une entreprise
+      (contrôle fiscal, exonération…) — toute la mécanique est prête, il ne manque que
+      l'entrée au registre d'événements et la fonction d'effet
+- [ ] **C2 — Capacité de production limitée** (`supply`) : remplacer le rechargement
+      « 30 % du stock max » par une capacité absolue par fournisseur, pour que la rareté
+      existe enfin (mesuré : 0 rupture en 3 834 ticks, offre 24× supérieure à la demande)
+- [ ] D3 — Profils d'entreprises (prudente / agressive / spécialisée)
+- [ ] D1 — Parts de marché selon le prix (aujourd'hui réparties au prorata des stocks)
+- [ ] E3 / E2 — Météo économique et événements en cascade
+- [ ] G2 / G1 — Graine aléatoire par partie, anomalies étiquetées (préparation MLOps)
+- [ ] F1 — Cycles économiques longs (rend VictoriaMetrics légitime)
+- [ ] H1 → H2 — Optimisation du tick, puis sortie du moteur hors du processus web
+      (préalable honnête à toute discussion Kubernetes)
+
+## Défauts connus — à corriger quand on aura le temps
+
+### 1. Page `/observability` : la dernière section du dashboard est inaccessible
+**Constat** (mesuré le 2026-07-31) : le cadre (`iframe`) a une hauteur figée à 2100 px dans
+`style.css`, alors que le dashboard Grafana en réclame 2398 px. Les ~300 px manquants
+correspondent à la section « Moteur — santé technique », affichée tronquée. Un cadre ne
+défile pas avec la page qui le contient : la section est donc hors d'atteinte sans faire
+défiler *à l'intérieur* du cadre, ce qui n'est pas devinable.
+
+**Aggravation sur petit écran** : sous 768 px, Grafana empile les panneaux et réclame
+**5646 px**. Or la règle `@media (max-width: 760px)` réduit le cadre à 1400 px — sur mobile,
+on ne voit donc que les deux premiers panneaux sur dix-huit.
+
+**Pistes** (par ordre de préférence) :
+- Ajuster les hauteurs aux valeurs mesurées (≈ 2450 px, et ≈ 5700 px sous 768 px). Simple,
+  mais c'est un nombre magique à réajuster si l'on ajoute un panneau au dashboard.
+- Hauteur relative à la fenêtre (`calc(100vh - 200px)`) et défilement interne à Grafana :
+  insensible à la taille du dashboard, mais impose deux zones de défilement imbriquées.
+- Replier certaines sections par défaut (`"collapsed": true` sur les bandeaux du JSON) :
+  page compacte, mais un clic est nécessaire pour chaque section, et cela change aussi
+  l'affichage dans Grafana en direct.
+
+### 2. `pytest` échoue sur `test_health` depuis l'hôte
+Le service `db` du `docker-compose.yml` ne publie aucun port : PostgreSQL n'est joignable
+que depuis le réseau Docker. Une exécution de `pytest` depuis la machine donne donc
+1 échec sur 64 (`/health` répond `degraded`, faute de base accessible).
+**Correctif** : ajouter `ports: ["5432:5432"]` au service `db`.
+
 ## Phase 14 — VictoriaMetrics (après la 13 et la 13-bis)
 
 - [ ] Service VictoriaMetrics en stockage longue durée derrière Prometheus (remote_write)

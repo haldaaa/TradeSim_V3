@@ -41,6 +41,38 @@
         </div>
       </fieldset>
 
+      {% if optional_rules %}
+      <fieldset>
+        <legend>Règles optionnelles</legend>
+        <p class="note">
+          Ces règles peuvent être activées ou coupées en cours de partie. Leur état est
+          visible dans les métriques (<code>tradesim_rule_enabled</code>), ce qui permet
+          de retrouver dans Grafana le moment exact où le régime a changé.
+          Cette section est générée : ajouter une règle n'exige aucune modification ici.
+        </p>
+
+        {% for entry in optional_rules %}
+        <div class="form-row">
+          <label>
+            <strong>{{ entry.rule.label }}</strong>
+            <span class="cat-chip">{{ entry.category_label }}</span>
+          </label>
+          <input type="checkbox" name="{{ entry.rule.enabled_setting }}">
+        </div>
+        {% for param in entry.settings %}
+        <div class="form-row">
+          <label>{{ param.role }}</label>
+          {% if param.kind == 'checkbox' %}
+          <input type="checkbox" name="{{ param.name }}">
+          {% else %}
+          <input type="number" name="{{ param.name }}" step="any">
+          {% endif %}
+        </div>
+        {% endfor %}
+        {% endfor %}
+      </fieldset>
+      {% endif %}
+
       <fieldset>
         <legend>Fournisseurs</legend>
         <div class="form-row">

@@ -13,6 +13,7 @@ tradesim/
 ├── app/
 │   ├── domain/        # Entités et règles métier
 │   ├── simulation/    # Moteur de tick, cycle, randomisation
+│   │   └── rules/     # Règles optionnelles enfichables (1 fichier = 1 règle)
 │   ├── events/        # Définitions, effets, journalisation
 │   ├── persistence/   # Modèles DB, repositories
 │   ├── api/           # Routes FastAPI (aucune logique métier ici)
@@ -66,6 +67,13 @@ cp .env.example .env
 - Les logs doivent être structurés (JSON)
 - Les tests sont obligatoires
 - V1 = monolithe modulaire, pas de microservices
+- Les règles de gameplay optionnelles sont **enfichables** : une règle vit dans un seul
+  fichier de `app/simulation/rules/`, s'enregistre elle-même, et doit pouvoir être
+  supprimée sans que rien d'autre ne casse. Le moteur ne cite jamais une règle par son nom.
+- Chaque règle documente son **empreinte technique** (point d'accroche, paramètres lus,
+  données lues et écrites, métriques produites, effets indirects) — dans son docstring et
+  dans `docs/simulation-rules.md`. On doit pouvoir dire ce qu'une règle touche sans lire
+  son code.
 
 ## Mode formation (obligatoire)
 

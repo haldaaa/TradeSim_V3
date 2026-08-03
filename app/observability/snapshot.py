@@ -45,6 +45,12 @@ def capture_business_snapshot(
     budget_total = sum(c.budget for c in companies)
     budget_avg = budget_total / len(companies) if companies else 0.0
 
+    # --- Taxation spread across companies ---
+    rates = [c.tax_rate for c in companies]
+    tax_rate_avg = sum(rates) / len(rates) if rates else 1.0
+    tax_rate_max = max(rates) if rates else 1.0
+    taxed_above_standard = sum(1 for r in rates if r > 1.0)
+
     # --- Company inventories ---
     inventory_units = sum(c.total_inventory_units() for c in companies)
 
@@ -89,9 +95,17 @@ def capture_business_snapshot(
         key = event.type.value if hasattr(event.type, "value") else str(event.type)
         events_active_by_type[key] = events_active_by_type.get(key, 0) + 1
 
+    # Note: the on/off state of the optional rules is NOT captured here.
+    # It describes the configuration, not the market, so it is refreshed by the
+    # /metrics endpoint itself — otherwise it would vanish whenever the
+    # simulation is stopped.
+
     metrics.set_business_snapshot(
         budget_total=budget_total,
         budget_avg=budget_avg,
+        tax_rate_avg=tax_rate_avg,
+        tax_rate_max=tax_rate_max,
+        companies_taxed_above_standard=taxed_above_standard,
         inventory_units=inventory_units,
         out_of_stock=out_of_stock,
         under_inflation=under_inflation,

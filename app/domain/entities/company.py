@@ -10,6 +10,15 @@ class Company:
     inventory: dict[int, int] = field(default_factory=dict)  # product_id -> quantity
     inventory_max: int = 300
     is_active: bool = True
+    # Multiplier applied to the global operating cost. Every company starts at
+    # 1.0 (everyone pays the same); events may later push a single company up or
+    # down without touching the others. Kept as a rate rather than an amount so
+    # the global setting still steers the whole market, preserving relative gaps.
+    tax_rate: float = 1.0
+
+    def operating_cost(self, base_amount: float) -> float:
+        """What this company owes at a levy, given the market-wide base amount."""
+        return round(base_amount * self.tax_rate, 2)
 
     def get_inventory(self, product_id: int) -> int:
         return self.inventory.get(product_id, 0)

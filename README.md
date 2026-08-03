@@ -61,10 +61,11 @@ Click **Start** on the dashboard and watch the market live. Stop the stack with 
 2. Suppliers restock (+X% of max stock, every active supplier)
 3. Companies decide to buy (probabilistic, budget & stock constraints)  → B2B transactions
 4. Customer market consumes company inventories (random rate)           → B2C transactions
-5. Events may trigger (per-type probability), expired events deactivate
-6. Dynamic entities may spawn (new company / supplier)
-7. Tick state persisted
-8. Logs & metrics emitted
+5. Operating costs charged (optional rule, on levy ticks only)          → money leaves
+6. Events may trigger (per-type probability), expired events deactivate
+7. Dynamic entities may spawn (new company / supplier)
+8. Tick state persisted
+9. Logs & metrics emitted
 ```
 
 Business invariants are enforced and unit-tested: no purchase without budget, no purchase of embargoed/unavailable products, no overselling stock, and the price recorded on a transaction is the price **active at that moment** (inflation included).
@@ -87,6 +88,9 @@ Startup defaults come from `.env` (see [`.env.example`](.env.example) — fully 
 | `GET /api/status` | Current state + key stats |
 | `GET /api/transactions?limit=50&offset=0` | Paginated transaction history |
 | `GET /api/events` | Events of the current run |
+| `GET /api/companies` | Current state of every company, tax rate included |
+| `GET /api/companies/charges` | What each company has paid, cumulated (biggest payer first) |
+| `GET /api/companies/{id}/charges` | Charge-by-charge history for one company |
 | `GET /api/logs` | Human-readable business journal |
 | `GET /api/config` / `PUT /api/config` | Read / hot-update parameters |
 | `GET /metrics` | Prometheus-format metrics |
@@ -104,7 +108,7 @@ The app is built to be observed:
    "level": "info", "timestamp": "2026-07-09T21:33:19.500213Z"}
   ```
 - **Journal** — business events are also written to a DB table and rendered in the dashboard
-- **Business metrics** — `/metrics` exposes 26 series: money in and out (EUR), company cash,
+- **Business metrics** — `/metrics` exposes 33 series: money in and out (EUR), company cash,
   effective price per product, price index, stock per category, shortages, active events per
   type, and rejected purchases *with their reason* (`budget` / `stock` / `inventory`).
   Labels are deliberately bounded — 12 products, 3 categories, 7 event types

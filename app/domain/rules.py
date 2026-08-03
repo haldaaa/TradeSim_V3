@@ -13,6 +13,26 @@ from app.domain.enums import EventType
 
 
 # ---------------------------------------------------------------------------
+# Taxation invariants
+# ---------------------------------------------------------------------------
+
+DEFAULT_TAX_RATE = 1.0   # Every company starts here — everyone pays the same
+TAX_RATE_MIN = 0.0       # Full exemption
+TAX_RATE_MAX = 5.0       # Five times the standard amount
+
+
+def clamp_tax_rate(rate: float) -> float:
+    """
+    Keep a tax rate within business bounds.
+
+    Guards against a mis-tuned event sending a company to an absurd level: the
+    value is brought back into range rather than rejected, so an event can never
+    fail because of its own intensity.
+    """
+    return max(TAX_RATE_MIN, min(TAX_RATE_MAX, round(rate, 4)))
+
+
+# ---------------------------------------------------------------------------
 # Purchase invariants
 # ---------------------------------------------------------------------------
 

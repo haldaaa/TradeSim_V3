@@ -25,6 +25,7 @@ from app.domain.enums import TransactionType
 from app.domain.rules import (
     can_company_buy,
     can_customer_buy_from,
+    clamp_tax_rate,
     get_effective_price,
     is_category_blocked,
     is_product_blocked,
@@ -270,6 +271,55 @@ def process_customer_consumption(
             )
 
     return total_transactions
+
+
+# ---------------------------------------------------------------------------
+# Company taxation — shared by optional rules and (future) fiscal events
+# ---------------------------------------------------------------------------
+
+def apply_tax_rate_change(
+    session: Session,
+    company: Company,
+    new_rate: float,
+    reason: str,
+    tick_number: int,
+    run_id: Optional[int] = None,
+) -> float:
+    """
+    Change one company's tax rate, and say why.
+
+    Single entry point for anything that touches a tax rate — today the reset at
+    Stop, tomorrow fiscal events. `reason` is mandatory on purpose: a rate that
+    moves without an explanation is untraceable, and the whole point of this
+    field is to be able to reconstruct afterwards what happened and why.
+
+    Bounds are a business invariant and live in the domain layer
+    (`domain.rules.clamp_tax_rate`), not here.
+    """
+    from app.logging.business_log import log_event
+    from app.persistence.repositories.company_repo import CompanyRepository
+
+    clamped = clamp_tax_rate(new_rate)
+    previous = company.tax_rate
+    if clamped == previous:
+        return previous
+
+    company.tax_rate = clamped
+    CompanyRepository(session).update_tax_rate(company.id, clamped)
+
+    direction = "majoré" if clamped > previous else "allégé"
+    log_event(
+        session, tick_number, "warning",
+        f"🧾 Taux d'imposition {direction} : {company.name} "
+        f"×{previous:.2f} → ×{clamped:.2f} ({reason})",
+        run_id=run_id,
+        company_id=company.id,
+        company_name=company.name,
+        tax_rate_before=previous,
+        tax_rate_after=clamped,
+        reason=reason,
+    )
+    return clamped
 
 
 # ---------------------------------------------------------------------------

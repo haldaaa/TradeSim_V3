@@ -13,6 +13,7 @@ from app.config.settings import settings  # noqa: E402
 # Import all models so SQLModel metadata is populated before migrations run.
 # Each new model file must be imported here for Alembic to detect it.
 from app.persistence.models.company import CompanyInventoryModel, CompanyModel  # noqa: F401
+from app.persistence.models.company_charge import CompanyChargeModel  # noqa: F401
 from app.persistence.models.event import EventModel  # noqa: F401
 from app.persistence.models.product import ProductModel  # noqa: F401
 from app.persistence.models.product_category import ProductCategoryModel  # noqa: F401

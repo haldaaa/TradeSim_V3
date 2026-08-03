@@ -15,6 +15,26 @@
 - Création dynamique d'entités (entreprises et fournisseurs) avec probabilités et plafonds — la création de produits est une évolution future
 - Contrôles : start / pause / resume / stop (pause conserve l'état, stop réinitialise au seed)
 
+### Règles optionnelles — architecture enfichable (depuis 1.7.0)
+- Une règle = **un fichier** dans `app/simulation/rules/`, chargé automatiquement au
+  démarrage. En déposer un l'ajoute, le supprimer l'enlève — vérifié en conditions réelles
+- Le moteur ne cite aucune règle par son nom : il ouvre des points d'accroche dans le cycle
+  de tick (`after_restock`, `after_purchases`, `after_sales`, `end_of_tick`)
+- Une déclaration unique alimente la page Configuration (champs générés), la page Règles,
+  la métrique d'état et les métriques propres à la règle
+- Activables et désactivables **en cours de partie**, sans redémarrage ni effet de bord
+- Une règle défaillante est isolée : elle est journalisée et ignorée, le tick continue
+- État publié dans `/metrics` (`tradesim_rule_enabled{rule, category}`)
+- **Charges d'exploitation** (`economy`) : chaque entreprise active paie 150 € toutes les
+  10 ticks — seule sortie d'argent du marché, empêche la croissance infinie des trésoreries
+- Taux d'imposition propre à chaque entreprise (`companies.tax_rate`, 1.0 au départ,
+  bornes 0–5) : `charge = montant global × taux`. Prêt pour de futurs événements fiscaux ;
+  toute modification passe par `apply_tax_rate_change()` qui exige une raison et la journalise
+- Registre `company_charges` : historique par entreprise et par échéance, consultable via
+  `GET /api/companies/charges` et `GET /api/companies/{id}/charges`. Chaque ligne porte
+  `base_amount`, `tax_rate` et `amount` — elle s'explique elle-même. Survit à la suppression
+  des entreprises (pas de clé étrangère, nom dénormalisé)
+
 ### Événements (7 types V1)
 - Inflation produit / catégorie (temporaire, retour au prix de base après N ticks)
 - Baisse de stock produit / catégorie
@@ -56,7 +76,7 @@
 ### Logs et observabilité
 - Logs JSON structurés (structlog) : loggers `tech` et `business` séparés
 - Journal métier en double écriture : JSON stdout + table `simulation_logs` (lisible dans l'UI)
-- `GET /metrics` au format Prometheus — 26 métriques :
+- `GET /metrics` au format Prometheus — 33 métriques :
   - Activité : ticks, transactions B2B/B2C, événements, faillites, entités actives
   - Métriques métier (depuis 1.4.0) : recettes et dépenses en euros, trésorerie totale et
     moyenne, prix effectif par produit, indice des prix, stocks par catégorie, inventaires,

@@ -30,6 +30,7 @@
       <li>Ravitaillement automatique des fournisseurs</li>
       <li>Décisions d'achat des entreprises <span class="muted">(B2B)</span></li>
       <li>Consommation du marché client <span class="muted">(B2C)</span></li>
+      <li>Charges d'exploitation <span class="muted">(règle optionnelle, aux ticks d'échéance seulement)</span></li>
       <li>Déclenchement éventuel d'événements</li>
       <li>Expiration des événements arrivés à terme</li>
       <li>Contrôle des faillites</li>
@@ -208,6 +209,53 @@
       mais <strong>l'historique n'est jamais effacé</strong> — chaque partie reste consultable en base par son
       <code>run_id</code>. Le dashboard, lui, n'affiche que la partie en cours.
     </p>
+  </section>
+
+  <!-- ══════════ RÈGLES OPTIONNELLES (généré depuis le registre) ══════════ -->
+  <section class="card rule-card">
+    <div class="rule-head">
+      <span class="rule-dot dot-red"></span>
+      <h3>Règles optionnelles</h3>
+      <span class="file-chip">app/domain/optional_rules.py</span>
+    </div>
+    <p>
+      Ces règles se branchent sur le cycle du tick et peuvent être activées ou coupées
+      <strong>en cours de partie</strong>, depuis la page <a href="/config">Configuration</a>.
+      Leur état est publié dans les métriques, ce qui permet de retrouver dans Grafana
+      le moment exact où le comportement du marché a changé.
+    </p>
+
+    {% for entry in optional_rules %}
+    <div class="optional-rule">
+      <div class="optional-rule-head">
+        <span class="rule-state {{ 'on' if entry.enabled else 'off' }}">
+          {{ 'Activée' if entry.enabled else 'Désactivée' }}
+        </span>
+        <strong>{{ entry.rule.label }}</strong>
+        <span class="cat-chip">{{ entry.category_label }}</span>
+      </div>
+      <p>{{ entry.rule.description }}</p>
+      <table class="param-table">
+        <tr><th>Paramètre</th><th>Valeur</th><th>Rôle</th></tr>
+        {% for param in entry.settings %}
+        <tr>
+          <td><code>{{ param.name }}</code></td>
+          <td>{{ param.value }}</td>
+          <td>{{ param.role }}</td>
+        </tr>
+        {% endfor %}
+        <tr>
+          <td><code>{{ entry.rule.enabled_setting }}</code></td>
+          <td>{{ 'true' if entry.enabled else 'false' }}</td>
+          <td>Interrupteur de la règle</td>
+        </tr>
+      </table>
+      <p class="note">
+        Point d'insertion : {{ entry.rule.hook_label }}
+        {%- if entry.rule.reversible %} · Réversible à chaud, sans effet de bord{% endif %}
+      </p>
+    </div>
+    {% endfor %}
   </section>
 
   <section class="card rule-card">

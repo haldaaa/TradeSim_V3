@@ -51,6 +51,41 @@ class EventResponse(BaseModel):
     created_at: datetime
 
 
+class CompanyResponse(BaseModel):
+    """Current state of a company — including its tax rate."""
+    id: int
+    name: str
+    budget: float
+    margin_rate: float
+    tax_rate: float
+    inventory_units: int
+    is_active: bool
+    is_seed: bool
+
+
+class CompanyChargeResponse(BaseModel):
+    """One charge paid by one company — amount = base_amount x tax_rate."""
+    id: int
+    company_id: int
+    company_name: str
+    charge_type: str
+    amount: float
+    base_amount: float
+    tax_rate: float
+    tick_number: int
+    created_at: datetime
+
+
+class CompanyChargeSummaryResponse(BaseModel):
+    """What a company paid in total — includes companies that are already gone."""
+    company_id: int
+    company_name: str
+    total_paid: float
+    charges_count: int
+    first_tick: int
+    last_tick: int
+
+
 class SimulationLogResponse(BaseModel):
     id: int
     tick_number: int
@@ -69,6 +104,10 @@ class ConfigResponse(BaseModel):
     supplier_restock_rate: float
     customer_consumption_rate_min: float
     customer_consumption_rate_max: float
+    # Optional rule — operating costs
+    operating_costs_enabled: bool
+    company_operating_cost: float
+    operating_cost_period_ticks: int
     max_concurrent_events: int
     inflation_factor_min: float
     inflation_factor_max: float
@@ -136,6 +175,17 @@ class ConfigUpdateRequest(BaseModel):
         default=None, ge=0.0, le=1.0,
         description="Maximum customer consumption rate per tick (0–1)"
     )
+    # --- Optional rule: operating costs ---
+    operating_costs_enabled: bool | None = None
+    company_operating_cost: float | None = Field(
+        default=None, ge=0.0,
+        description="Amount charged to each active company on every levy (EUR)"
+    )
+    operating_cost_period_ticks: int | None = Field(
+        default=None, ge=1, le=1000,
+        description="Ticks between two levies (1 = every tick)"
+    )
+
     max_concurrent_events: int | None = Field(
         default=None, ge=0, le=10,
         description="Maximum number of simultaneously active events"

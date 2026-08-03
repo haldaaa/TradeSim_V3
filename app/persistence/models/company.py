@@ -15,6 +15,7 @@ class CompanyModel(SQLModel, table=True):
     inventory_max: int = Field(default=300)
     is_active: bool = Field(default=True)
     is_seed: bool = Field(default=True)   # False for dynamically spawned companies
+    tax_rate: float = Field(default=1.0)  # Multiplier on the operating cost (1.0 = standard)
 
     def to_domain(self, inventory: dict[int, int] | None = None) -> Company:
         return Company(
@@ -25,6 +26,7 @@ class CompanyModel(SQLModel, table=True):
             inventory=inventory or {},
             inventory_max=self.inventory_max,
             is_active=self.is_active,
+            tax_rate=self.tax_rate,
         )
 
     @staticmethod
@@ -36,6 +38,7 @@ class CompanyModel(SQLModel, table=True):
             margin_rate=entity.margin_rate,
             inventory_max=entity.inventory_max,
             is_active=entity.is_active,
+            tax_rate=entity.tax_rate,
         )
 
 

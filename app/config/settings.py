@@ -44,6 +44,19 @@ class Settings(BaseSettings):
     customer_consumption_rate_min: float = 0.05
     customer_consumption_rate_max: float = 0.20
 
+    # --- Optional rule: operating costs (category "economy") ---
+    # Every `operating_cost_period_ticks` ticks, each active company pays
+    # `company_operating_cost`. This is the only way money leaves the market.
+    # Default calibrated by experiment on a fresh market (8 companies, 1000-5000 EUR):
+    #   500 EUR/10 ticks -> collapse: 8 companies down to 3 by tick 40, no recovery
+    #   150 EUR/10 ticks -> initial shakeout to 4-5 companies, then a stable market
+    #                       where spawns compensate deaths and cash oscillates
+    # Beware of theoretical calibration: late-game profit (~220 EUR/company/tick)
+    # is a poor guide, because a young company holds no stock and earns almost nothing.
+    operating_costs_enabled: bool = True
+    company_operating_cost: float = 150.0
+    operating_cost_period_ticks: int = 10
+
     # --- Dynamic entity creation ---
     dynamic_entity_creation_enabled: bool = True
     new_company_spawn_probability: float = 0.05

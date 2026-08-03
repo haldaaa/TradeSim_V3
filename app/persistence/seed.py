@@ -16,6 +16,7 @@ import random
 from sqlmodel import Session, delete, select
 
 from app.config.settings import settings
+from app.domain.rules import DEFAULT_TAX_RATE
 from app.persistence.models.company import CompanyInventoryModel, CompanyModel
 from app.persistence.models.product import ProductModel
 from app.persistence.models.product_category import ProductCategoryModel
@@ -213,13 +214,31 @@ def reset_entities(session: Session) -> None:
     seed_companies = session.exec(
         select(CompanyModel).where(CompanyModel.is_seed == True)  # noqa: E712
     ).all()
+    # Tax rates are reset too: a new run starts from a neutral fiscal state,
+    # exactly as budgets and inventories do. Companies that ended the run with a
+    # rate moved by an event are reported, so the reset itself is traceable.
+    # The values are COPIED before the loop runs — keeping references would log
+    # the rates after they have already been set back to 1.0.
+    previous_rates = {
+        c.name: c.tax_rate for c in seed_companies if c.tax_rate != DEFAULT_TAX_RATE
+    }
+
     for company in seed_companies:
         company.budget = round(random.uniform(
             settings.company_initial_budget_min,
             settings.company_initial_budget_max,
         ), 2)
         company.is_active = True
+        company.tax_rate = DEFAULT_TAX_RATE
         session.add(company)
+
+    if previous_rates:
+        from app.logging.setup import get_tech_logger
+        get_tech_logger().info(
+            "tradesim.reset.tax_rates",
+            companies_reset=len(previous_rates),
+            previous_rates=previous_rates,
+        )
 
     # Clear all remaining inventories (seed companies start with empty stock)
     all_inventories = session.exec(select(CompanyInventoryModel)).all()

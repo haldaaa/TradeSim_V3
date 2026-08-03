@@ -124,6 +124,29 @@ Une transaction n'est pas une unité : 13 smartphones en un achat, c'est 1 trans
 | `purchases_blocked_total{reason}` | counter | Achats refusés, par motif |
 | `tick_duration_ms` | gauge | Temps de calcul du dernier tick |
 
+### Règles optionnelles
+
+| Métrique | Type | Signification |
+|---|---|---|
+| `rule_enabled{rule, category}` | gauge | 1 si la règle est active, 0 sinon |
+| `operating_costs_eur_total` | counter | Charges d'exploitation prélevées (EUR) |
+| `operating_cost_levies_total` | counter | Nombre d'échéances appliquées |
+| `companies_insolvent_at_levy` | gauge | Entreprises passées sous le seuil de faillite à la dernière échéance |
+| `tax_rate_avg` | gauge | Taux d'imposition moyen (1.0 = standard) |
+| `tax_rate_max` | gauge | Taux le plus élevé actuellement appliqué |
+| `companies_taxed_above_standard` | gauge | Entreprises payant plus que le montant standard |
+
+Un écart entre `tax_rate_avg` et `tax_rate_max` signale qu'une entreprise a été frappée
+individuellement. Le détail de qui a payé quoi n'est pas dans les métriques — ce serait une
+faute de cardinalité — mais dans la table `company_charges`, via
+`GET /api/companies/charges`.
+
+`rule_enabled` mérite une attention particulière : c'est une métrique de **régime**, pas
+d'activité. Elle indique sous quelles règles le marché fonctionnait à chaque instant. Dans
+Grafana, elle permet de superposer « la règle a été activée ici » aux courbes économiques ;
+pour un modèle d'apprentissage, elle constitue une variable explicative — ou une étiquette
+de vérité terrain.
+
 **`purchases_blocked_total`** mérite un mot : elle mesure les *occasions manquées*. Le motif
 `budget` signale un marché appauvri, `stock` une offre insuffisante, `inventory` des
 entrepôts saturés. Les produits sous embargo n'y figurent pas : ils sont écartés de la
@@ -170,6 +193,11 @@ temporelle et `&refresh=5s` maintient le rafraîchissement automatique.
 > **Note de sécurité** : l'accès anonyme ouvre la consultation des dashboards à quiconque
 > atteint le port 3000. C'est sans conséquence pour un bac à sable local ; à revoir avant
 > toute exposition publique.
+
+> ⚠️ **Limite connue** : la hauteur du cadre est figée à 2100 px alors que le dashboard en
+> réclame 2398 px — la dernière section (« Moteur ») est tronquée et inaccessible, et le
+> problème est amplifié sous 768 px de large. Détail et pistes de correction dans `TODO.md`.
+> En attendant, le bouton « Ouvrir dans Grafana » donne accès à l'intégralité du dashboard.
 
 ## Lire le dashboard
 

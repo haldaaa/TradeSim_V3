@@ -43,13 +43,26 @@ class Metrics:
     companies_spawned_total: int = 0
     suppliers_spawned_total: int = 0
 
+    # --- Metrics owned by optional rules ---
+    # A rule declares its own metrics; they exist only while the rule does.
+    # {metric_name: value} plus the help text collected alongside.
+    rule_counters: dict = field(default_factory=dict)
+    rule_gauges: dict = field(default_factory=dict)
+    rule_metric_help: dict = field(default_factory=dict)
+
     # --- Labeled counters ---
     events_triggered_by_type: dict = field(default_factory=dict)   # {event_type: count}
     purchases_blocked_by_reason: dict = field(default_factory=dict)  # {reason: count}
 
+    # --- Optional rules on/off state: {rule_id: (category, 0 or 1)} ---
+    rules_state: dict = field(default_factory=dict)
+
     # --- Business snapshot gauges (set once per tick) ---
     company_budget_eur: float = 0.0
     company_budget_avg_eur: float = 0.0
+    tax_rate_avg: float = 1.0
+    tax_rate_max: float = 1.0
+    companies_taxed_above_standard: int = 0
     company_inventory_units: int = 0
     products_out_of_stock: int = 0
     products_under_inflation: int = 0
@@ -106,6 +119,23 @@ class Metrics:
                 self.purchases_blocked_by_reason.get(reason, 0) + 1
             )
 
+    def increment_rule_counter(self, name: str, value: float, help_text: str) -> None:
+        """A counter owned by an optional rule — accumulates, never decreases."""
+        with self._lock:
+            self.rule_counters[name] = self.rule_counters.get(name, 0.0) + value
+            self.rule_metric_help[name] = help_text
+
+    def set_rule_gauge(self, name: str, value: float, help_text: str) -> None:
+        """A gauge owned by an optional rule — reflects the present."""
+        with self._lock:
+            self.rule_gauges[name] = value
+            self.rule_metric_help[name] = help_text
+
+    def set_rules_state(self, state: dict) -> None:
+        """{rule_id: (category, 0|1)} — which optional rules are currently active."""
+        with self._lock:
+            self.rules_state = dict(state)
+
     def record_company_spawned(self) -> None:
         with self._lock:
             self.companies_spawned_total += 1
@@ -123,6 +153,9 @@ class Metrics:
         *,
         budget_total: float,
         budget_avg: float,
+        tax_rate_avg: float,
+        tax_rate_max: float,
+        companies_taxed_above_standard: int,
         inventory_units: int,
         out_of_stock: int,
         under_inflation: int,
@@ -136,6 +169,9 @@ class Metrics:
         with self._lock:
             self.company_budget_eur = round(budget_total, 2)
             self.company_budget_avg_eur = round(budget_avg, 2)
+            self.tax_rate_avg = round(tax_rate_avg, 4)
+            self.tax_rate_max = round(tax_rate_max, 4)
+            self.companies_taxed_above_standard = companies_taxed_above_standard
             self.company_inventory_units = inventory_units
             self.products_out_of_stock = out_of_stock
             self.products_under_inflation = under_inflation
@@ -164,10 +200,18 @@ class Metrics:
             self.b2b_units_total = 0
             self.companies_spawned_total = 0
             self.suppliers_spawned_total = 0
+            self.rule_counters = {}
+            self.rule_gauges = {}
+            # rule_metric_help is kept: it describes the rules, not the run
             self.events_triggered_by_type = {}
             self.purchases_blocked_by_reason = {}
+            # rules_state is NOT reset: it describes the configuration,
+            # not the run. It is refreshed on every tick anyway.
             self.company_budget_eur = 0.0
             self.company_budget_avg_eur = 0.0
+            self.tax_rate_avg = 1.0
+            self.tax_rate_max = 1.0
+            self.companies_taxed_above_standard = 0
             self.company_inventory_units = 0
             self.products_out_of_stock = 0
             self.products_under_inflation = 0
@@ -215,6 +259,16 @@ class Metrics:
         metric("companies_spawned_total", "counter", "Companies created dynamically", self.companies_spawned_total)
         metric("suppliers_spawned_total", "counter", "Suppliers created dynamically", self.suppliers_spawned_total)
 
+        # --- Metrics declared by the optional rules currently loaded ---
+        for name in sorted(self.rule_counters):
+            metric(name, "counter",
+                   self.rule_metric_help.get(name, name),
+                   round(self.rule_counters[name], 2))
+        for name in sorted(self.rule_gauges):
+            metric(name, "gauge",
+                   self.rule_metric_help.get(name, name),
+                   round(self.rule_gauges[name], 2))
+
         # --- Labeled counters ---
         labeled("events_triggered_by_type_total", "counter",
                 "Events triggered, by event type", "type", self.events_triggered_by_type)
@@ -224,6 +278,11 @@ class Metrics:
         # --- Business snapshot gauges ---
         metric("company_budget_eur", "gauge", "Total budget of active companies (EUR)", self.company_budget_eur)
         metric("company_budget_avg_eur", "gauge", "Average budget of active companies (EUR)", self.company_budget_avg_eur)
+        metric("tax_rate_avg", "gauge", "Average company tax rate (1.0 = standard)", self.tax_rate_avg)
+        metric("tax_rate_max", "gauge", "Highest company tax rate currently applied", self.tax_rate_max)
+        metric("companies_taxed_above_standard", "gauge",
+               "Companies paying more than the standard operating cost",
+               self.companies_taxed_above_standard)
         metric("company_inventory_units", "gauge", "Total units held in company inventories", self.company_inventory_units)
         metric("products_out_of_stock", "gauge", "Products with zero stock across all suppliers", self.products_out_of_stock)
         metric("products_under_inflation", "gauge", "Products whose effective price is above base price", self.products_under_inflation)
@@ -236,6 +295,24 @@ class Metrics:
                 "Current effective price per product (EUR)", "product", self.product_price_by_name)
         labeled("events_active", "gauge",
                 "Currently active events, by type", "type", self.events_active_by_type)
+
+        # --- Optional rules state (two labels: rule + category) ---
+        # Lets Grafana show WHEN a rule was switched on, and gives a machine
+        # learning model the regime under which each data point was produced.
+        # Nothing is emitted when no rule is loaded — an empty metric family
+        # would be a leftover of rules that no longer exist.
+        if self.rules_state:
+            lines.append(
+                "# HELP tradesim_rule_enabled Optional rule currently active (1) or not (0)"
+            )
+            lines.append("# TYPE tradesim_rule_enabled gauge")
+            for rule_id in sorted(self.rules_state):
+                category, value = self.rules_state[rule_id]
+                lines.append(
+                    f'tradesim_rule_enabled{{rule="{_escape(rule_id)}",'
+                    f'category="{_escape(category)}"}} {value}'
+                )
+            lines.append("")
 
         return "\n".join(lines)
 

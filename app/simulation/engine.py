@@ -5,6 +5,7 @@ Cycle:
   1. Restock suppliers
   2. Company purchases (B2B)
   3. Customer market consumption (B2C)
+  3 bis. Operating costs — optional rule, only on levy ticks
   4. Event triggering
   5. Expire outdated events
   6. Bankruptcy check (safety net for companies that skipped step 2)
@@ -19,6 +20,7 @@ from app.domain.entities.tick import Tick
 from app.utils import utcnow
 from app.persistence.repositories.event_repo import EventRepository
 from app.persistence.repositories.tick_repo import TickRepository
+from app.domain.optional_rules import HOOK_AFTER_SALES
 from app.simulation.actions import (
     check_bankruptcies,
     process_company_purchases,
@@ -26,6 +28,7 @@ from app.simulation.actions import (
     restock_suppliers,
     spawn_entities,
 )
+from app.simulation.rules import run_rules_at
 from app.simulation.state import simulation_state
 
 
@@ -53,6 +56,11 @@ def run_tick(session: Session) -> Tick:
 
     # --- Step 3: Customer consumption (B2C) ---
     b2c_count = process_customer_consumption(session, tick_number, active_events, run_id=run_id)
+
+    # --- Step 3 bis: optional rules plugged in after the sales ---
+    # The engine does not know which rules exist: it opens the hook and whatever
+    # is registered there runs. Adding or removing a rule changes nothing here.
+    rule_results = run_rules_at(HOOK_AFTER_SALES, session, tick_number, run_id=run_id)
 
     # --- Step 4: Trigger events ---
     from app.events.trigger import trigger_events
@@ -116,6 +124,7 @@ def run_tick(session: Session) -> Tick:
         b2b=b2b_count,
         b2c=b2c_count,
         events=events_triggered,
+        optional_rules=rule_results or None,
         active_companies=tick.active_companies,
         duration_ms=duration_ms,
     )

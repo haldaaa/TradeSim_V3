@@ -101,7 +101,7 @@ class ConfigResponse(BaseModel):
     company_purchase_quantity_max: int
     company_purchase_products_max: int
     company_bankruptcy_threshold: float
-    supplier_restock_rate: float
+    supplier_production_per_tick: int
     customer_consumption_rate_min: float
     customer_consumption_rate_max: float
     # Optional rule — operating costs
@@ -163,9 +163,9 @@ class ConfigUpdateRequest(BaseModel):
         default=None, ge=0.0,
         description="Budget below which a company goes bankrupt"
     )
-    supplier_restock_rate: float | None = Field(
-        default=None, ge=0.0, le=1.0,
-        description="Fraction of stock_max added to each supplier per tick (0–1)"
+    supplier_production_per_tick: int | None = Field(
+        default=None, ge=0, le=500,
+        description="Units each supplier produces per product per tick"
     )
     customer_consumption_rate_min: float | None = Field(
         default=None, ge=0.0, le=1.0,

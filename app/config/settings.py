@@ -24,7 +24,11 @@ class Settings(BaseSettings):
     initial_supplier_count: int = 5
     supplier_initial_stock_min: int = 50
     supplier_initial_stock_max: int = 200
-    supplier_restock_rate: float = 0.3
+    # Units each supplier produces, per product, per tick. Absolute on purpose:
+    # the previous setting was a share of the maximum stock, which refilled a
+    # supplier whatever had been taken from it — scarcity could never happen.
+    # Measured demand is ~2.9 units per product per tick across the whole market.
+    supplier_production_per_tick: int = 5
     supplier_stock_max: int = 500
 
     # --- Companies ---

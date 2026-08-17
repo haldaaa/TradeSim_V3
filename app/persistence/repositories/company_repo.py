@@ -79,5 +79,16 @@ class CompanyRepository:
             ))
         self.session.commit()
 
+    def name_map(self) -> dict[int, str]:
+        """
+        {id: name} for every company, active or not.
+
+        Deliberately does NOT go through get_all(): that one loads each
+        company's inventory, which costs one query per company. Here only two
+        columns are read — the exploration pages resolve dozens of names per page.
+        """
+        rows = self.session.exec(select(CompanyModel.id, CompanyModel.name)).all()
+        return {row[0]: row[1] for row in rows}
+
     def count(self) -> int:
         return len(self.session.exec(select(CompanyModel)).all())

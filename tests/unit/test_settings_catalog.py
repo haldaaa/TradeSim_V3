@@ -80,15 +80,16 @@ def test_every_example_renders_against_the_live_settings():
 
 def test_examples_reflect_the_current_values():
     """Change a setting, and its example must follow."""
-    saved = settings.supplier_restock_rate
-    doc = next(d for d in _all_docs() if d.label == "Rechargement par tick")
+    saved = settings.supplier_production_per_tick
+    doc = next(d for d in _all_docs() if d.label == "Production par tick")
     try:
-        object.__setattr__(settings, "supplier_restock_rate", 0.5)
-        assert "0.50" in doc.example(settings) or "0,50" in doc.example(settings)
-        # 0.5 x supplier_stock_max
-        assert str(int(0.5 * settings.supplier_stock_max)) in doc.example(settings)
+        object.__setattr__(settings, "supplier_production_per_tick", 10)
+        rendered = doc.example(settings)
+        assert "10 unités" in rendered
+        # 500 de stock max rempli 10 par 10 = 50 ticks
+        assert str(-(-settings.supplier_stock_max // 10)) in rendered
     finally:
-        object.__setattr__(settings, "supplier_restock_rate", saved)
+        object.__setattr__(settings, "supplier_production_per_tick", saved)
 
 
 def test_a_broken_example_would_be_caught_here():

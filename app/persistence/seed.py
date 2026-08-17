@@ -104,6 +104,7 @@ def seed_suppliers(
             name=generate_supplier_name(),
             category_id=category_id_map[category_name],
             stock_max=settings.supplier_stock_max,
+            production_per_tick=settings.supplier_production_per_tick,
             is_active=True,
             is_seed=True,
         )
@@ -251,6 +252,10 @@ def reset_entities(session: Session) -> None:
     ).all()
     for supplier in seed_suppliers:
         supplier.is_active = True
+        # Production returns to the configured value: a new game starts from a
+        # neutral industrial state, exactly as budgets and tax rates do. A future
+        # event that damaged a factory must not leak into the next game.
+        supplier.production_per_tick = settings.supplier_production_per_tick
         session.add(supplier)
         stock_rows = session.exec(
             select(SupplierStockModel)

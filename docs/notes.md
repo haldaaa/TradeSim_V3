@@ -19,6 +19,22 @@ Questions séchées, à revoir en début de session suivante :
 - **2026-07-23 — Instantané cohérent** : photographier l'état entre deux ticks, jamais
   pendant (état à moitié modifié) — et pas au moment du scrape (couplage HTTP↔DB)
 
+- **2026-08-06 — Ce qui est écrasé et ce qui s'empile** : la trésorerie d'une entreprise
+  est une colonne **réécrite** à chaque tick (`companies.budget`), donc sans histoire ;
+  les transactions sont des **lignes ajoutées** qui portent leur `tick_number`, donc
+  rejouables. D'où : le résultat cumulé se retrace, la trésorerie non — sauf en
+  remontant à l'envers depuis la valeur actuelle, ce qui n'est possible que sur la
+  partie en cours. Corollaire (question séchée) : le bandeau d'une fiche entreprise
+  montre l'état **actuel** et non celui de la partie explorée ; l'écart n'apparaît
+  qu'après un Stop, parce que c'est `reset_entities()` qui retire une trésorerie au
+  hasard et vide les stocks — un simple redémarrage du conteneur ne le fait pas.
+
+- **2026-08-06 — Index composites** : un index par colonne ne suffit pas quand une
+  requête filtre sur deux colonnes à la fois. Si la première (`run_id`) couvre presque
+  toute la table, PostgreSQL renonce et parcourt tout. Mesuré : 915 ms d'agrégations
+  sur 4,4 M lignes, contre 2,8 ms pour la liste paginée qui, elle, tombe sur un index
+  utilisable.
+
 ## Phase actuelle
 
 Documentation complète et arbitrages finalisés. Prêt à démarrer l'implémentation Phase 0.

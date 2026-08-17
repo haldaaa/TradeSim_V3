@@ -44,7 +44,7 @@ def get_config():
         company_purchase_quantity_max=settings.company_purchase_quantity_max,
         company_purchase_products_max=settings.company_purchase_products_max,
         company_bankruptcy_threshold=settings.company_bankruptcy_threshold,
-        supplier_restock_rate=settings.supplier_restock_rate,
+        supplier_production_per_tick=settings.supplier_production_per_tick,
         customer_consumption_rate_min=settings.customer_consumption_rate_min,
         customer_consumption_rate_max=settings.customer_consumption_rate_max,
         operating_costs_enabled=settings.operating_costs_enabled,

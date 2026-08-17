@@ -127,6 +127,41 @@ def is_category_blocked(
     return False
 
 
+# Event types that aim at a supplier. Read from the event registry rather than
+# listed by hand, so declaring one there is enough — nothing to change here.
+# Empty today: every V1 event targets a product or a category.
+def _supplier_event_types() -> set:
+    from app.events.definitions import EVENT_REGISTRY
+    return {t for t, d in EVENT_REGISTRY.items() if d.targets == "supplier"}
+
+
+def get_effective_production(
+    supplier: Supplier,
+    active_events: list[Event],
+) -> int:
+    """
+    How many units of one product this supplier makes this tick.
+
+    Its stored capacity, weighted by the events currently hitting it — a fire
+    or a strike halving output, an investment raising it. The multiplier is
+    applied at read time, exactly like inflation on a price: nothing is written,
+    so the effect disappears on its own when the event expires, with nothing to
+    undo.
+
+    No event targets a supplier yet: today the loop below finds nothing and the
+    stored capacity is returned as is. This function is the single place such an
+    event will plug into — the engine will not have to change.
+    """
+    supplier_events = _supplier_event_types()
+    factor = 1.0
+
+    for event in active_events:
+        if event.type in supplier_events and event.target_id == supplier.id:
+            factor *= event.effect_value
+
+    return max(0, int(round(supplier.production_per_tick * factor)))
+
+
 def get_effective_price(
     product: Product,
     active_events: list[Event],

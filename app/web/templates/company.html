@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}TradeSim — {{ company.name }}{% endblock %}
+
+{% block content %}
+<div class="explore-page">
+
+  <section class="card entity-header">
+    <span class="kind-chip {{ 'sell' if company.is_active else 'dead' }}">
+      {{ 'En activité' if company.is_active else 'En faillite' }}
+    </span>
+    <h2 class="entity-title"><span class="w-company">{{ company.name }}</span></h2>
+    {{ m.run_line(run_id, is_live, '/explore', "Retour à l'exploration") }}
+
+    {# Ces quatre chiffres décrivent l'entreprise MAINTENANT, pas à la fin de la
+       partie explorée. Tant que la partie est en cours c'est la même chose ;
+       après un Stop, la trésorerie est retirée au hasard et les stocks vidés. #}
+    <p class="block-label">État actuel de l'entreprise</p>
+    {% if not is_live %}
+    <p class="note w-alert">
+      La partie explorée est terminée : ces quatre chiffres ont été remis à zéro au
+      dernier Stop et ne décrivent plus la partie <span class="w-number">{{ run_id }}</span>.
+      Le bilan et les mouvements ci-dessous, eux, sont bien ceux de cette partie.
+    </p>
+    {% endif %}
+
+    <div class="tick-stats">
+      <div class="ts"><span class="ts-val w-number">{{ company.budget|money }}</span><span class="ts-lab">trésorerie</span></div>
+      <div class="ts"><span class="ts-val w-number">{{ '%.1f'|format(company.margin_rate * 100) }} %</span><span class="ts-lab">marge de revente</span></div>
+      <div class="ts"><span class="ts-val w-number">×{{ '%.2f'|format(company.tax_rate) }}</span><span class="ts-lab">taux d'imposition</span></div>
+      <div class="ts"><span class="ts-val w-number">{{ inventory_units|qty }}</span><span class="ts-lab">unités en stock</span></div>
+    </div>
+  </section>
+
+  {# ── Le compte d'exploitation, en quatre nombres ── #}
+  <section class="card">
+    <h2>Bilan de la partie</h2>
+    <div class="tick-table-wrap">
+      <table class="tick-table">
+        <thead><tr><th>Poste</th><th>Opérations</th><th>Unités</th><th>Montant</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Achats aux fournisseurs</td>
+            <td class="num">{{ purchases.count|qty }}</td>
+            <td class="num">{{ purchases.units|qty }}</td>
+            <td class="num">− {{ purchases.amount|money }}</td>
+          </tr>
+          <tr>
+            <td>Ventes au marché client</td>
+            <td class="num">{{ sales.count|qty }}</td>
+            <td class="num">{{ sales.units|qty }}</td>
+            <td class="num">+ {{ sales.amount|money }}</td>
+          </tr>
+          <tr>
+            <td>Charges d'exploitation</td>
+            <td class="num">{{ charges_summary.count|qty }}</td>
+            <td class="num">—</td>
+            <td class="num">− {{ charges_summary.total|money }}</td>
+          </tr>
+          <tr class="total-row">
+            <td class="strong">Résultat</td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td class="num strong {{ 'w-alert' if net < 0 else '' }}">
+              {% if net > 0 %}+ {% endif %}{{ net|money }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">
+      Ventes moins achats moins charges. Ce résultat n'est pas la trésorerie :
+      la marchandise encore en stock a été payée mais pas encore revendue.
+    </p>
+  </section>
+
+  {# ── Courbe du résultat ── #}
+  {{ m.chart_block(
+       result_chart,
+       "Résultat au fil de la partie",
+       "Ventes moins achats moins charges, cumulés depuis le début. Sous la ligne zéro,
+        l'entreprise a dépensé plus qu'elle n'a gagné. Les décrochements réguliers vers
+        le bas sont les prélèvements de charges.") }}
+
+  {# ── Stock détenu ── #}
+  <section class="card">
+    <h2>Stock détenu aujourd'hui — {{ inventory_units|qty }} unités</h2>
+    {% if not inventory %}
+    <p class="note">
+      Aucun stock.
+      {% if is_live %}L'entreprise a tout revendu, ou n'a jamais rien acheté.
+      {% else %}Attendu : les inventaires sont vidés à l'arrêt d'une partie.{% endif %}
+    </p>
+    {% else %}
+    <div class="chip-list">
+      {% for i in inventory %}
+      <a class="stock-chip" href="/products/{{ i.product_id }}">
+        <span class="w-product">{{ i.product }}</span>
+        <span class="w-number">{{ i.quantity }}</span>
+      </a>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </section>
+
+  {# ── Le relevé de compte ── #}
+  <section class="card">
+    <h2>Mouvements</h2>
+    {% if not movements %}
+    <p class="note">Aucun mouvement enregistré pour cette entreprise dans cette partie.</p>
+    {% else %}
+    <p class="note">Achats et ventes mêlés, du plus récent au plus ancien.</p>
+    {{ m.transactions_table(movements, show_company=False) }}
+    {{ m.pager(pager, '/companies/' ~ company.id) }}
+    {% endif %}
+  </section>
+
+  {# ── Charges prélevées ── #}
+  {% if charges %}
+  <section class="card">
+    <h2>Dernières charges prélevées — {{ charges|length }} sur {{ charges_summary.count|qty }}</h2>
+    <div class="tick-table-wrap">
+      <table class="tick-table">
+        <thead><tr><th>Tick</th><th>Type</th><th>Base</th><th>Taux</th><th>Payé</th></tr></thead>
+        <tbody>
+          {% for c in charges %}
+          <tr>
+            <td><a class="w-tick" href="/ticks/{{ c.tick_number }}">#{{ c.tick_number }}</a></td>
+            <td class="mono">{{ c.charge_type }}</td>
+            <td class="num">{{ c.base_amount|money }}</td>
+            <td class="num">×{{ '%.2f'|format(c.tax_rate) }}</td>
+            <td class="num strong">{{ c.amount|money }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="note">
+      Chaque ligne porte sa base et son taux : elle reste lisible même si le
+      réglage change plus tard dans la partie.
+    </p>
+  </section>
+  {% endif %}
+
+</div>
+{% endblock %}

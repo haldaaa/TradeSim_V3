@@ -1,5 +1,6 @@
 from typing import Optional
 
+from sqlalchemy import Integer, cast
 from sqlmodel import Session, func, select
 
 from app.persistence.models.company_charge import CompanyChargeModel
@@ -90,10 +91,51 @@ class CompanyChargeRepository:
         stmt = stmt.order_by(CompanyChargeModel.tick_number.desc()).limit(limit)
         return list(self.session.exec(stmt).all())
 
+    def get_by_tick(self, tick_number: int, run_id: Optional[int] = None) -> list[CompanyChargeModel]:
+        """Charges levied on this precise tick, biggest payer first."""
+        stmt = select(CompanyChargeModel).where(CompanyChargeModel.tick_number == tick_number)
+        if run_id is not None:
+            stmt = stmt.where(CompanyChargeModel.run_id == run_id)
+        return list(self.session.exec(stmt.order_by(CompanyChargeModel.amount.desc())).all())
+
+    def summary_for_company(self, company_id: int, run_id: Optional[int] = None) -> dict:
+        """
+        How many levies a company paid, and how much in total.
+
+        The count comes from the database rather than from the length of a
+        displayed list, which is capped and would understate a long game.
+        """
+        stmt = select(
+            func.count(CompanyChargeModel.id),
+            func.coalesce(func.sum(CompanyChargeModel.amount), 0.0),
+        ).where(CompanyChargeModel.company_id == company_id)
+        if run_id is not None:
+            stmt = stmt.where(CompanyChargeModel.run_id == run_id)
+        count, total = self.session.exec(stmt).one()
+        return {"count": count or 0, "total": round(float(total or 0.0), 2)}
+
     def total_for_company(self, company_id: int, run_id: Optional[int] = None) -> float:
-        stmt = select(func.sum(CompanyChargeModel.amount)).where(
-            CompanyChargeModel.company_id == company_id
+        return self.summary_for_company(company_id, run_id=run_id)["total"]
+
+    def charges_by_bucket(
+        self, company_id: int, first_tick: int, bucket_size: int,
+        run_id: Optional[int] = None,
+    ) -> dict[int, float]:
+        """
+        What a company paid, per group of ticks — same slicing as its trade
+        flows, so the two can be added to draw a single result curve.
+        """
+        bucket = cast(
+            (CompanyChargeModel.tick_number - first_tick) / bucket_size, Integer
+        )
+        stmt = (
+            select(bucket.label("bucket"), func.sum(CompanyChargeModel.amount))
+            .where(CompanyChargeModel.company_id == company_id)
+            .group_by(bucket)
         )
         if run_id is not None:
             stmt = stmt.where(CompanyChargeModel.run_id == run_id)
-        return round(float(self.session.exec(stmt).one() or 0.0), 2)
+        return {
+            int(index): round(float(amount or 0.0), 2)
+            for index, amount in self.session.exec(stmt).all()
+        }

@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}TradeSim — Tick {{ tick.tick_number }}{% endblock %}
+
+{% block content %}
+<div class="explore-page">
+
+  {# ── En-tête et navigation entre ticks ── #}
+  <section class="card tick-header">
+    <div class="tick-nav">
+      {% if previous_tick %}
+      <a class="nav-arrow" href="/ticks/{{ previous_tick }}">← #{{ previous_tick }}</a>
+      {% else %}<span class="nav-arrow disabled">←</span>{% endif %}
+
+      <h2 class="tick-title">Tick <span class="w-number">{{ tick.tick_number }}</span></h2>
+
+      {% if next_tick %}
+      <a class="nav-arrow" href="/ticks/{{ next_tick }}">#{{ next_tick }} →</a>
+      {% else %}<span class="nav-arrow disabled">→</span>{% endif %}
+    </div>
+    {{ m.run_line(run_id, is_live, '/explore', 'Retour à la liste des ticks') }}
+
+    <div class="tick-stats">
+      <div class="ts"><span class="ts-val w-number">{{ tick.b2b_transactions }}</span><span class="ts-lab">achats fournisseurs</span></div>
+      <div class="ts"><span class="ts-val w-number">{{ sales_count }}</span><span class="ts-lab">ventes clients</span></div>
+      <div class="ts"><span class="ts-val w-number">{{ tick.active_companies }}</span><span class="ts-lab">entreprises actives</span></div>
+      <div class="ts"><span class="ts-val w-number">{{ tick.active_suppliers }}</span><span class="ts-lab">fournisseurs actifs</span></div>
+      <div class="ts"><span class="ts-val w-number">{{ duration_ms }}</span><span class="ts-lab">ms de calcul</span></div>
+    </div>
+  </section>
+
+  {# ── Événements déclenchés ── #}
+  {% if events %}
+  <section class="card">
+    <h2>Événements déclenchés</h2>
+    {% for e in events %}{{ m.event_row(e, event_labels) }}{% endfor %}
+  </section>
+  {% endif %}
+
+  {# ── Achats aux fournisseurs, en entier ── #}
+  <section class="card">
+    <h2>Achats aux fournisseurs — {{ purchases|length }}</h2>
+    {% if not purchases %}
+    <p class="note">Aucun achat sur ce tick.</p>
+    {% else %}
+    {{ m.transactions_table(purchases, show_tick=False) }}
+    {% endif %}
+  </section>
+
+  {# ── Ventes clients, regroupées par produit et dépliables ── #}
+  <section class="card">
+    <h2>Ventes au marché client — {{ sales_count }}</h2>
+    {% if not sales_by_product %}
+    <p class="note">Aucune vente sur ce tick.</p>
+    {% else %}
+    <p class="note">
+      Regroupées par produit. Dépliez une ligne pour voir qui a vendu et à quel prix —
+      les écarts de prix sont les marges propres à chaque entreprise.
+    </p>
+    {% for g in sales_by_product %}
+    <details class="sale-group">
+      <summary>
+        <a class="w-product" href="/products/{{ g.product_id }}">{{ g.product_name }}</a>
+        <span class="muted">{{ g.sellers|length }} vendeur(s)</span>
+        <span class="sg-units w-number">{{ g.units }} unités</span>
+        <span class="sg-total w-number">{{ g.total|money }}</span>
+      </summary>
+      <table class="tick-table inner">
+        <thead><tr><th>Entreprise</th><th>Qté</th><th>Prix de vente</th></tr></thead>
+        <tbody>
+          {% for s in g.sellers %}
+          <tr>
+            <td><a class="w-company" href="/companies/{{ s.id }}">{{ s.name }}</a></td>
+            <td class="num">{{ s.quantity }}</td>
+            <td class="num">{{ s.unit_price|money }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </details>
+    {% endfor %}
+    {% endif %}
+  </section>
+
+  {# ── Prélèvements de charges ── #}
+  {% if charges %}
+  <section class="card">
+    <h2>Charges prélevées — {{ charges|length }} entreprise(s)</h2>
+    <div class="tick-table-wrap">
+      <table class="tick-table">
+        <thead><tr><th>Entreprise</th><th>Base</th><th>Taux</th><th>Payé</th></tr></thead>
+        <tbody>
+          {% for c in charges %}
+          <tr>
+            <td><a class="w-company" href="/companies/{{ c.company_id }}">{{ c.company_name }}</a></td>
+            <td class="num">{{ c.base_amount|money }}</td>
+            <td class="num">×{{ '%.2f'|format(c.tax_rate) }}</td>
+            <td class="num strong">{{ c.amount|money }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endif %}
+
+  {# ── Journal de ce tick ── #}
+  <section class="card">
+    <h2>Journal — {{ journal|length }} ligne(s)</h2>
+    {% if not journal %}
+    <p class="note">Aucune ligne de journal pour ce tick.</p>
+    {% else %}
+    <div class="journal static">
+      {% for l in journal %}
+      <div class="log-entry log-{{ l.level }}">
+        <span class="log-tick">#{{ l.tick_number }}</span>
+        <span class="log-msg">{{ l.message }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </section>
+
+</div>
+{% endblock %}

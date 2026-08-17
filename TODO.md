@@ -196,6 +196,98 @@ que depuis le réseau Docker. Une exécution de `pytest` depuis la machine donne
 1 échec sur 64 (`/health` répond `degraded`, faute de base accessible).
 **Correctif** : ajouter `ports: ["5432:5432"]` au service `db`.
 
+### 3. Fiches d'entité : lentes sur une très longue partie
+**Constat** (mesuré le 2026-08-06, partie 23 — 4,4 millions de transactions) : les quatre
+agrégations d'une page produit coûtent **915 ms** au total (251 + 222 + 222 + 218 ms).
+La liste paginée, elle, reste à **2,8 ms** — elle profite de l'index sur `tick_number`.
+
+**Cause** : la table `transactions` porte des index à colonne unique (`run_id`,
+`product_id`, `buyer_id`, `seller_id`, `tick_number`). Or les agrégations filtrent sur
+**deux colonnes à la fois** (`run_id` + `product_id` + `type`). Comme `run_id=23` couvre à
+lui seul presque toute la table, PostgreSQL renonce à l'index et parcourt tout.
+
+**Sans effet aujourd'hui** : sur une partie de taille normale (200 ticks), les mêmes pages
+répondent en ~30 ms.
+
+**Correctif** : index composites `(run_id, product_id)`, `(run_id, buyer_id)`,
+`(run_id, seller_id)` — une migration Alembic. À faire quand une partie longue devient
+pénible à consulter, pas avant : un index se paie à chaque écriture, et le moteur écrit
+beaucoup plus qu'on ne lit.
+
+### 4. ✅ Corrigé en 1.12.0 — Fiche entreprise : l'identité est actuelle, le bilan est historique
+Correctif retenu : la piste (a). Le bandeau est intitulé « état actuel de l'entreprise »,
+et un avertissement apparaît quand la partie explorée est une archive. La piste (b) —
+un instantané par entreprise en fin de partie — reste ouverte si l'on veut un jour
+consulter une archive sans avertissement.
+**Constat** : le bandeau (trésorerie, marge, taux d'imposition, stock détenu) lit l'état
+**courant** de l'entreprise, tandis que le bilan et les mouvements portent sur la partie
+explorée. Tant que la partie est en cours, les deux coïncident.
+
+**Après un Stop, ils divergent** : `reset_entities()` tire une nouvelle trésorerie au
+hasard et **vide tous les inventaires**. La page afficherait alors « Aucun stock » et une
+trésorerie de départ, à côté d'un bilan annonçant des milliers d'unités achetées.
+
+**Correctifs possibles** : (a) intituler clairement le bandeau « état actuel » et masquer
+ses chiffres quand la partie explorée est une archive — simple ; (b) enregistrer un
+instantané de chaque entreprise en fin de partie, comme le fait déjà `company_charges` en
+dénormalisant `company_name` — plus juste, mais c'est une écriture de plus dans le moteur.
+
+### 5. ✅ Corrigé en 1.12.0 — Liens morts vers des entreprises supprimées
+Correctif appliqué : plus de lien quand le nom est introuvable, « entreprise supprimée »
+en gris. Le constat d'origine est conservé ci-dessous, il explique pourquoi.
+`reset_entities()` **supprime** les entreprises créées dynamiquement (`is_seed=False`).
+Leurs transactions, elles, restent en base. Une fiche de transaction archivée peut donc
+pointer vers une entreprise qui n'existe plus : le lien mène à un 404 et le nom s'affiche
+`#42`. Aucun cas en base à ce jour (vérifié sur les parties 23 et 26), mais c'est
+mécaniquement inévitable dès qu'une partie créant des entreprises est arrêtée.
+**Correctif** : ne pas fabriquer de lien quand le nom est inconnu — afficher
+« entreprise supprimée » en gris, comme on le fait déjà pour le marché client.
+
+### 6. `?page=abc` renvoie une erreur JSON brute
+FastAPI valide le paramètre et répond 422 avec un objet JSON, au lieu d'une page.
+Sans gravité (il faut trafiquer l'adresse à la main), mais incohérent avec le reste.
+**Correctif** : borner le paramètre plutôt que le typer strictement, ou un gestionnaire
+d'erreur qui rend `not_found.html`.
+
+### 7. Le marché s'éteint en 60 ticks — les entreprises manquent de liquidités
+**Constat** (mesuré le 2026-08-11) : de 8 entreprises actives à 1. Comparé sur les mêmes
+ticks entre la partie 26 (avant la production limitée) et la partie 30 (après) : 6/7 au
+tick 10, 6/3 au tick 20, 2/2 au tick 40, 2/1 au tick 60. **Le défaut est antérieur au
+changement de production.**
+
+**Cause** : les entreprises mortes ne sont pas ruinées, elles sont **à sec**. Relevé à
+l'arrêt : Rivo Corp 40 € en caisse et 152 unités en stock ; Éden Commerce 51 € et 121
+unités ; Citron Retail 70 € et 113 unités. La faillite ne regarde que la trésorerie
+(seuil 100 €), jamais la marchandise détenue.
+
+Le mécanisme : une entreprise peut acheter 20 unités de 3 produits par tick — jusqu'à
+8 000 € de sortie en un tick pour des Smartphones à 400 €. Elle transforme sa caisse en
+stock bien plus vite que le marché client ne lui rachète.
+
+**Conséquences** : la rareté ne peut pas être observée (plus assez d'acheteurs, le stock
+des fournisseurs remonte), et une seule survivante rafle tout — Mira Corp finit à
+40 125 €.
+
+**Pistes** : (a) réserve de trésorerie obligatoire — une entreprise refuse un achat qui la
+laisserait sans liquidités ; (b) budget de naissance viable — les entreprises créées en
+cours de partie naissent avec 500-2 000 €, moins que le coût d'un seul achat ; (c) faillite
+qui tient compte du stock ; (d) plancher de population — s'il reste moins de N entreprises,
+il en naît une sans tirage au sort.
+
+### 8. La simulation ne survit pas à un redémarrage — bloquant pour Kubernetes
+`SimulationState` est en mémoire et ne persiste pas (choix documenté dans le code). Un
+redémarrage du processus abandonne la partie sans un mot : les parties 24, 25 et 27 sont
+des moignons de 1 à 3 ticks, tuées ainsi. Sur Kubernetes, un pod redémarre couramment.
+**Correctif** : au démarrage, retrouver la dernière partie non close et reprendre au
+dernier tick enregistré.
+
+### 9. Aucun arrêt propre — risque de tick à moitié écrit
+Le cycle de tick écrit ses transactions une par une, chacune avec son propre commit. Tué
+en cours de tick (ce que fait Kubernetes après son délai de grâce), il laisse des
+transactions sans la ligne de tick correspondante. Invisible sous Docker Compose, où l'on
+ne tue jamais l'application.
+**Correctif** : intercepter le signal d'arrêt, finir le tick en cours, puis rendre la main.
+
 ## Phase 14 — VictoriaMetrics (après la 13 et la 13-bis)
 
 - [ ] Service VictoriaMetrics en stockage longue durée derrière Prometheus (remote_write)

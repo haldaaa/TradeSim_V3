@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}TradeSim — Transaction {{ t.id }}{% endblock %}
+
+{% block content %}
+<div class="explore-page">
+
+  <section class="card entity-header">
+    <span class="kind-chip {{ 'buy' if t.is_purchase else 'sell' }}">{{ t.kind_label }}</span>
+    <h2 class="entity-title">
+      <a class="w-company" href="/companies/{{ t.company_id }}">{{ t.company }}</a>
+      <span class="muted">{{ '←' if t.is_purchase else '→' }}</span>
+      <a class="w-product" href="/products/{{ t.product_id }}">{{ t.product }}</a>
+    </h2>
+    {{ m.run_line(run_id, is_live, '/ticks/' ~ t.tick_number, 'Retour au tick ' ~ t.tick_number) }}
+
+    <div class="tick-stats">
+      <div class="ts"><span class="ts-val w-number">{{ t.quantity }}</span><span class="ts-lab">unités</span></div>
+      <div class="ts"><span class="ts-val w-number">{{ t.unit_price|money }}</span><span class="ts-lab">prix unitaire</span></div>
+      <div class="ts"><span class="ts-val w-number">{{ t.total|money }}</span><span class="ts-lab">total</span></div>
+      <div class="ts"><span class="ts-val"><a class="w-tick" href="/ticks/{{ t.tick_number }}">#{{ t.tick_number }}</a></span><span class="ts-lab">tick</span></div>
+    </div>
+  </section>
+
+  {# ── D'où vient ce prix ── #}
+  {% if explanation %}
+  <section class="card">
+    <h2>D'où vient ce prix</h2>
+    {% if explanation.kind == 'purchase' %}
+      <dl class="kv">
+        <dt>Prix de base du produit</dt>
+        <dd class="w-number">{{ explanation.base_price|money }}</dd>
+        <dt>Prix effectivement payé</dt>
+        <dd class="w-number">{{ t.unit_price|money }}</dd>
+        <dt>Rapport</dt>
+        <dd class="w-number">×{{ '%.3f'|format(explanation.ratio) }}</dd>
+      </dl>
+      {% if explanation.is_inflated %}
+      <p class="note w-alert">
+        L'écart au prix de base vient d'un événement en cours sur ce tick — voir ci-dessous.
+      </p>
+      {% else %}
+      <p class="note">Prix de base, aucun événement n'a modifié ce produit à ce moment-là.</p>
+      {% endif %}
+    {% else %}
+      <dl class="kv">
+        <dt>Marge de l'entreprise</dt>
+        <dd class="w-number">{{ '%.1f'|format(explanation.margin_rate * 100) }} %</dd>
+        {% if explanation.implied_cost %}
+        <dt>Prix d'achat correspondant</dt>
+        <dd class="w-number">{{ explanation.implied_cost|money }}</dd>
+        {% endif %}
+        <dt>Prix de vente au marché</dt>
+        <dd class="w-number">{{ t.unit_price|money }}</dd>
+      </dl>
+      <p class="note">
+        Chaque entreprise applique sa propre marge, fixée à sa création. C'est ce qui
+        explique que deux entreprises vendent le même produit à des prix différents.
+      </p>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  {# ── Événements en vigueur à ce moment-là ── #}
+  <section class="card">
+    <h2>Événements en vigueur sur ce tick</h2>
+    {% if not events %}
+    <p class="note">Aucun événement ne touchait ce produit à ce moment-là.</p>
+    {% else %}
+    {% for e in events %}{{ m.event_row(e, event_labels) }}{% endfor %}
+    {% endif %}
+  </section>
+
+  {# ── Repères ── #}
+  <section class="card">
+    <h2>Fiche</h2>
+    <dl class="kv">
+      <dt>Identifiant</dt><dd class="w-number">{{ t.id }}</dd>
+      <dt>Enregistrée le</dt><dd class="mono">{{ created_at.strftime('%Y-%m-%d %H:%M:%S') }}</dd>
+      <dt>Entreprise</dt>
+      <dd><a class="w-company" href="/companies/{{ t.company_id }}">{{ t.company }}</a></dd>
+      <dt>Contrepartie</dt>
+      <dd>
+        {% if t.counterparty_id %}<span class="w-supplier">{{ t.counterparty }}</span>
+        {% else %}<span class="muted">{{ t.counterparty }} (abstrait, sans page)</span>{% endif %}
+      </dd>
+      <dt>Produit</dt>
+      <dd><a class="w-product" href="/products/{{ t.product_id }}">{{ t.product }}</a></dd>
+    </dl>
+  </section>
+
+</div>
+{% endblock %}

@@ -31,5 +31,10 @@ class ProductRepository:
         self.session.refresh(model)
         return model.to_domain()
 
+    def name_map(self) -> dict[int, str]:
+        """{id: name} for every product — used to resolve names on the exploration pages."""
+        rows = self.session.exec(select(ProductModel.id, ProductModel.name)).all()
+        return {row[0]: row[1] for row in rows}
+
     def count(self) -> int:
         return len(self.session.exec(select(ProductModel)).all())

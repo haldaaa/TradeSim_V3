@@ -27,6 +27,7 @@ from app.domain.rules import (
     can_customer_buy_from,
     clamp_tax_rate,
     get_effective_price,
+    get_effective_production,
     is_category_blocked,
     is_product_blocked,
 )
@@ -57,27 +58,37 @@ def _blocked_reason(message: str) -> str:
 # Step 1 — Restock suppliers
 # ---------------------------------------------------------------------------
 
-def restock_suppliers(session: Session) -> int:
+def restock_suppliers(session: Session, active_events: Optional[list] = None) -> int:
     """
-    Every tick: each active supplier gains restock_rate * stock_max units
-    per product in its category.
-    Returns number of suppliers restocked.
+    Every tick: each active supplier produces a limited number of units of each
+    product in its category.
+
+    Production is an absolute quantity, not a share of the maximum stock. The
+    difference is the whole point: a share always refills a supplier no matter
+    how much was bought from it, so a shortage could never last. With a fixed
+    output, demand above capacity empties the shelves and stays empty.
+
+    Returns number of suppliers that produced something.
     """
     supplier_repo = SupplierRepository(session)
     product_repo = ProductRepository(session)
 
     suppliers = supplier_repo.get_all(active_only=True)
+    active_events = active_events or []
     count = 0
 
     for supplier in suppliers:
         products = product_repo.get_by_category(supplier.category_id)
+        produced_any = False
         for product in products:
-            restock_qty = int(settings.supplier_restock_rate * supplier.stock_max)
+            output = get_effective_production(supplier, active_events)
             current = supplier.get_stock(product.id)
-            new_qty = min(current + restock_qty, supplier.stock_max)
+            new_qty = min(current + output, supplier.stock_max)
             if new_qty != current:
                 supplier_repo.update_stock(supplier.id, product.id, new_qty)
-        count += 1
+                produced_any = True
+        if produced_any:
+            count += 1
 
     return count
 
@@ -424,6 +435,7 @@ def spawn_entities(
                 name=generate_supplier_name(),
                 category_id=category.id,
                 stock_max=settings.supplier_stock_max,
+                production_per_tick=settings.supplier_production_per_tick,
                 is_active=True,
                 is_seed=False,   # Dynamic — will be deleted on Stop
             )

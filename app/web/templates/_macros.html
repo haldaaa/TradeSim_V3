@@ -1,0 +1,121 @@
+{#
+  Briques partagées par les pages d'exploration.
+
+  Le tableau des transactions et la pagination sont identiques sur la page tick,
+  la page entreprise et la page produit : ils vivent ici une seule fois. Changer
+  une colonne se fait à un seul endroit.
+#}
+
+{# Fil d'Ariane : d'où l'on vient, et quelle partie on regarde. #}
+{% macro run_line(run_id, is_live, back_url, back_label) %}
+<p class="note">
+  <a href="{{ back_url }}">← {{ back_label }}</a>
+  · Partie <span class="w-number">{{ run_id }}</span>
+  {% if not is_live %}<span class="muted">(archive)</span>{% endif %}
+</p>
+{% endmacro %}
+
+
+{# Une transaction = une ligne, vue depuis n'importe quelle page. Tout est cliquable. #}
+{% macro transactions_table(rows, show_tick=True, show_company=True, show_product=True) %}
+<div class="tick-table-wrap">
+  <table class="tick-table">
+    <thead>
+      <tr>
+        {% if show_tick %}<th>Tick</th>{% endif %}
+        <th>Type</th>
+        {% if show_company %}<th>Entreprise</th>{% endif %}
+        {% if show_product %}<th>Produit</th>{% endif %}
+        <th>Qté</th><th>Prix unitaire</th><th>Total</th><th>Contrepartie</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        {% if show_tick %}
+        <td><a class="w-tick" href="/ticks/{{ r.tick_number }}">#{{ r.tick_number }}</a></td>
+        {% endif %}
+        <td>
+          <span class="kind-chip {{ 'buy' if r.is_purchase else 'sell' }}">
+            {{ 'Achat' if r.is_purchase else 'Vente' }}
+          </span>
+        </td>
+        {% if show_company %}
+        <td>
+          {# Une entreprise créée en cours de partie est supprimée au Stop, mais
+             ses transactions restent : pas de lien vers une page disparue. #}
+          {% if r.company_known %}
+          <a class="w-company" href="/companies/{{ r.company_id }}">{{ r.company }}</a>
+          {% else %}
+          <span class="muted">{{ r.company }}</span>
+          {% endif %}
+        </td>
+        {% endif %}
+        {% if show_product %}
+        <td><a class="w-product" href="/products/{{ r.product_id }}">{{ r.product }}</a></td>
+        {% endif %}
+        <td class="num">{{ r.quantity }}</td>
+        <td class="num">{{ r.unit_price|money }}</td>
+        <td class="num strong">{{ r.total|money }}</td>
+        <td>
+          {% if r.counterparty_id %}
+          <span class="w-supplier">{{ r.counterparty }}</span>
+          {% else %}
+          <span class="muted">{{ r.counterparty }}</span>
+          {% endif %}
+        </td>
+        <td><a class="detail-link" href="/transactions/{{ r.id }}" title="Détail de la transaction">détail →</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endmacro %}
+
+
+{# Une courbe, avec son titre et sa lecture. Muette s'il n'y a rien à tracer. #}
+{% macro chart_block(svg, title, note) %}
+{% if svg %}
+<section class="card">
+  <h2>{{ title }}</h2>
+  <div class="chart-wrap">{{ svg }}</div>
+  {% if note %}<p class="note">{{ note }}</p>{% endif %}
+</section>
+{% endif %}
+{% endmacro %}
+
+
+{# Navigation entre pages d'une longue liste. Muette s'il n'y a qu'une page. #}
+{% macro pager(p, base_url) %}
+{% if p.pages > 1 %}
+<nav class="pager">
+  {% if p.has_previous %}
+  <a href="{{ base_url }}?page={{ p.page - 1 }}">← Précédent</a>
+  {% else %}<span class="disabled">← Précédent</span>{% endif %}
+
+  <span class="muted">
+    Page <span class="w-number">{{ p.page }}</span> sur <span class="w-number">{{ p.pages }}</span>
+    · <span class="w-number">{{ p.total }}</span> lignes au total
+  </span>
+
+  {% if p.has_next %}
+  <a href="{{ base_url }}?page={{ p.page + 1 }}">Suivant →</a>
+  {% else %}<span class="disabled">Suivant →</span>{% endif %}
+</nav>
+{% endif %}
+{% endmacro %}
+
+
+{# Un événement, affiché de la même façon partout. #}
+{% macro event_row(e, labels) %}
+<div class="ev-row">
+  <span class="w-alert">{{ labels.get(e.type, e.type) }}</span>
+  {% if e.effect_value != 1.0 %}
+  <span class="w-number">×{{ '%.2f'|format(e.effect_value) }}</span>
+  {% endif %}
+  <span class="muted">
+    du tick <a class="w-tick" href="/ticks/{{ e.start_tick }}">#{{ e.start_tick }}</a>
+    au <a class="w-tick" href="/ticks/{{ e.end_tick }}">#{{ e.end_tick }}</a>
+  </span>
+</div>
+{% endmacro %}

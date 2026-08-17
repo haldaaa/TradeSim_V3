@@ -1,5 +1,243 @@
 # CHANGELOG
 
+## [1.13.0] — Production limitée des fournisseurs — 2026-08-11
+
+Premier pas vers un marché sous tension. Mesuré avant : **zéro rupture de stock en
+3 834 ticks**, pour une demande réelle de **2,9 unités par produit et par tick** contre
+une production de **150**. Les fournisseurs étaient des robinets infinis.
+
+### Added
+- **Capacité de production par fournisseur** (`suppliers.production_per_tick`, migration
+  `0005`) : un fournisseur fabrique un nombre **fixe** d'unités par produit et par tick.
+  La nature du réglage compte plus que sa valeur — un pourcentage du stock maximum
+  remettait toujours dans le rayon ce qu'on venait d'y prendre, donc une pénurie ne
+  pouvait jamais durer
+- Stockée **par fournisseur** et non globalement, pour qu'un futur événement puisse
+  frapper une usine sans toucher les autres. Remise à la valeur configurée à chaque
+  nouvelle partie, comme les trésoreries et les taux d'imposition
+- `get_effective_production()` dans `app/domain/rules.py` : lit la capacité en appliquant
+  les multiplicateurs des événements actifs, exactement comme `get_effective_price()` le
+  fait pour l'inflation. **Aucun événement ne vise encore un fournisseur** — la fonction
+  est le point de branchement, pour que le moteur n'ait pas à changer le jour venu
+
+### Changed
+- `supplier_restock_rate` (0.3) remplacé par `supplier_production_per_tick` (5) — dans les
+  réglages, le catalogue de configuration, l'API `GET/PUT /api/config` et la documentation
+- Étape 1 du cycle de tick renommée « les fournisseurs produisent » et reçoit désormais
+  les événements actifs
+
+### Tests
+- `tests/unit/test_supplier_production.py` : 7 tests — indépendance vis-à-vis du stock
+  maximum, capacité propre à chaque fournisseur, aucun événement produit ou catégorie ne
+  peut être confondu avec un événement fournisseur, capacité jamais négative
+- 152 tests au total
+
+### Notes — ce qui n'est PAS validé
+- **La valeur 5 est une estimation, pas une calibration.** Son effet n'a pas pu être
+  mesuré : en observant une partie, le marché tombe de 8 entreprises à 1 en 60 ticks, et
+  il ne reste alors plus assez d'acheteurs pour créer une pénurie. Le stock des
+  fournisseurs **augmentait** pendant l'observation (1 560 → 3 236 unités)
+- Cet effondrement est **antérieur au changement** : trajectoire comparée avec la partie 26
+  (avant) et la partie 30 (après), quasi identiques. Voir le défaut n°7 de `TODO.md`
+
+## [1.12.0] — Courbes, style dense, et deux corrections — 2026-08-06
+
+### Added
+- **Courbes tracées par le serveur**, en SVG écrit directement dans la page : aucune
+  bibliothèque, aucun script, aucun fichier à télécharger. Les couleurs viennent des
+  variables du thème, la courbe se redimensionne avec sa carte
+  - Fiche produit : **prix moyen d'achat et de vente par groupe de ticks**. L'écart
+    permanent entre les deux courbes est la marge ; un pic à l'achat est un événement
+  - Fiche entreprise : **résultat cumulé** au fil de la partie, avec la ligne du zéro.
+    Les décrochements réguliers vers le bas sont les prélèvements de charges
+  - Regroupement en 60 points au maximum, **fait par la base** : une partie de 19 000
+    ticks renverrait 19 000 lignes à jeter, pour une courbe large de 720 pixels
+  - Une mesure isolée entre deux trous est dessinée en pastille — sans quoi la donnée
+    disparaîtrait sans rien dire, cas fréquent en début de partie
+- Module **`app/web/presenters.py`** : mise en forme des nombres, pagination, lignes de
+  transaction, décomposition d'un prix, calcul du résultat, découpage des séries et
+  dessin des courbes. Rien n'y touche la base ni la simulation — tout est testable sans
+  session
+
+### Changed
+- **Style « Registre dense »** sur les pages d'exploration : cartes moins hautes, lignes
+  de tableau resserrées, moins d'écart entre sections. Aucun gabarit modifié, **aucun
+  contenu déplacé** — uniquement des marges et des tailles, dans un bloc CSS qu'on peut
+  supprimer d'un bloc pour revenir en arrière
+- Le calcul du résultat et celui du prix d'achat implicite quittent la route pour le
+  module de présentation : le projet interdit la logique métier dans les routes FastAPI,
+  et ces deux-là y avaient glissé
+- Les espaces insécables du formatage des montants sont écrits en échappement
+  (` `, ` `) plutôt qu'en caractères : invisibles dans un éditeur, ils se
+  faisaient remplacer par erreur — c'est arrivé deux fois
+
+### Fixed
+- **Liens morts vers des entreprises supprimées.** Une entreprise créée en cours de
+  partie est supprimée au Stop, mais ses transactions restent. Le nom s'affiche
+  désormais « entreprise supprimée » en gris, sans lien vers une page disparue
+- **La fiche entreprise mélangeait deux temporalités.** Le bandeau (trésorerie, marge,
+  stock) lit l'état **actuel** ; le bilan porte sur la partie explorée. Tant que la
+  partie tourne les deux coïncident, mais après un Stop `reset_entities()` retire une
+  trésorerie au hasard et vide les inventaires. Le bandeau est maintenant intitulé
+  « état actuel », et un avertissement explicite apparaît quand la partie est une archive
+
+### Tests
+- 10 tests de plus : découpage d'une longue partie, trous de série (une ligne se coupe,
+  un total continue), moyennes par groupe, flux positifs et négatifs, absence de lien
+  vers une entreprise supprimée, pastille pour une mesure isolée
+- 145 tests au total
+
+### Docs
+- `CLAUDE.md` : le mode formation passe en **version allégée** (questions avant, quiz
+  après ; plus de trous `TODO(formation)` ni de verrou final). Le protocole complet
+  n'était plus appliqué depuis plusieurs tâches — un fichier de règles qui décrit autre
+  chose que la pratique est pire qu'une règle absente
+- `docs/notes.md` : deux sujets ajoutés (ce qui est écrasé contre ce qui s'empile en
+  base ; pourquoi un index par colonne ne suffit pas)
+- `docs/design-system.md`, `docs/features.md`, `TODO.md` mis à jour
+
+### Notes
+- Toujours aucune écriture ni migration : les courbes sont calculées à la lecture
+- Limite mesurée ce jour : sur une partie de 4,4 M de transactions, les agrégations
+  d'une fiche produit coûtent 915 ms (défaut n°3 de `TODO.md`). Sur une partie de
+  taille normale, les pages répondent en ~16 ms
+- **Une courbe de trésorerie est en réalité possible** sur la partie en cours — le
+  budget ne bouge que par trois opérations, toutes enregistrées, donc il se remonte à
+  l'envers depuis la valeur actuelle. Impossible en revanche sur une archive, dont
+  l'ancrage a été réinitialisé. Non implémenté : le résultat cumulé donne la même
+  lecture et vaut pour les deux cas
+
+## [1.11.0] — Fiches entreprise, produit et transaction : tout devient cliquable — 2026-08-06
+
+Suite de la 1.10.0. Les ticks étaient consultables, mais les noms qu'ils affichaient
+restaient du texte mort. Chaque entité a maintenant sa page, et toutes se renvoient les
+unes aux autres : d'un tick on ouvre une entreprise, de là un produit, de là une
+transaction, et de la transaction on revient au tick. Toujours en lecture seule —
+le moteur de simulation n'a pas été touché.
+
+### Added
+- Page **`/companies/{id}`** : identité (trésorerie, marge, taux d'imposition), **bilan de
+  la partie** (achats − ventes − charges = résultat), stock détenu produit par produit,
+  relevé des mouvements paginé, et détail des dernières charges prélevées
+- Page **`/products/{id}`** : prix de base, prix constatés **du plus bas au plus haut de
+  chaque côté du marché** (l'écart à l'achat mesure l'inflation subie, l'écart à la vente
+  mesure les marges), **classement de qui a acheté et de qui a vendu**, historique des
+  événements subis directement ou via sa catégorie, transactions paginées
+- Page **`/transactions/{id}`** : la décomposition du prix. Sur un achat, prix de base
+  contre prix payé et le rapport entre les deux ; sur une vente, la marge de l'entreprise
+  et le prix d'achat correspondant. Plus les événements en vigueur sur ce tick
+- Les noms d'entreprises, de produits et les numéros de tick sont **cliquables partout**,
+  y compris dans les ventes dépliées et le tableau des charges de la page tick
+- Filtres d'affichage `money` et `qty` : les montants s'écrivent en français
+  (`103 960,30 €`) avec des espaces insécables, pour qu'un « € » ne parte jamais seul
+  à la ligne
+- Méthodes de lecture ajoutées aux dépôts : `get_by_id`, `get_movements_for_company`,
+  `summary_for_company`, `get_for_product`, `summary_for_product`,
+  `companies_for_product` (transactions), `get_by_target` (événements),
+  `summary_for_company` (charges)
+
+### Fixed
+- **`count_total()` chargeait toutes les transactions en mémoire pour les compter**
+  (`len()` sur le résultat). Sur une partie longue — 4,4 millions de lignes en base —
+  cela construisait des millions d'objets Python, sur une route que le tableau de bord
+  interroge toutes les 3 secondes. Remplacé par un `COUNT(*)` fait par PostgreSQL,
+  ainsi que `count_by_type()`
+- Le nombre de charges affiché sur la fiche entreprise venait de la longueur de la liste
+  affichée (plafonnée à 20) et non de la base : il annonçait « 20+ » au lieu du compte réel
+
+### Changed
+- `summary_for_product` renvoie ses résultats sous les clés `purchases` / `sales` plutôt
+  que les sigles `B2B` / `B2C` — les pages parlent des deux côtés d'un échange
+- Le tableau des transactions, la pagination, le fil d'Ariane et l'affichage d'un
+  événement vivent désormais dans `app/web/templates/_macros.html` : quatre pages les
+  partagent, une colonne se change à un seul endroit
+- `tick_not_found.html` remplacé par `not_found.html`, générique aux quatre pages
+
+### Tests
+- `tests/unit/test_entity_pages.py` : 13 tests — séparation des deux côtés du marché,
+  étanchéité entre entreprises et entre parties, classement par volume, compte réel des
+  charges, bornes de la pagination, format français des montants
+- 135 tests au total
+
+### Docs
+- `docs/features.md` mis à jour
+
+### Notes
+- Aucune écriture, aucune migration, aucun changement du moteur : uniquement des
+  méthodes de lecture et des gabarits
+- Limite connue : on n'explore que la partie la plus récente. Il n'existe pas encore
+  d'annuaire des entreprises et des produits — on y accède en cliquant depuis un tick
+
+## [1.10.0] — Exploration : voir tout ce qui s'est passé dans un tick — 2026-08-05
+
+Les données de chaque tick étaient conservées depuis toujours — vérifié en conditions
+réelles : au tick 11 622, le tick 10 avait encore ses 57 transactions, son événement et
+ses 20 prélèvements. Il manquait seulement un chemin pour les lire.
+
+### Added
+- Page **`/explore`** (onglet « Explorer ») : les 40 derniers ticks avec leurs compteurs,
+  et un champ pour aller directement à un tick précis
+- Page **`/ticks/{n}`** : tout ce qui s'est passé pendant un tick — résumé, achats aux
+  fournisseurs en entier, **ventes regroupées par produit et dépliables** (on y découvre
+  les marges propres à chaque entreprise), événements déclenchés, charges prélevées,
+  journal du tick, et navigation vers le tick précédent ou suivant
+- Le numéro de tick du journal devient un lien vers la page du tick — la porte d'entrée
+  entre le direct et l'exploration
+- Méthodes de lecture ajoutées aux dépôts (`get_by_number`, `neighbours`,
+  `get_by_start_tick`, `get_active_at_tick`, `get_by_tick`, `name_map`)
+
+### Fixed
+- **Deux parties peuvent contenir un tick portant le même numéro.** Quand la simulation
+  était à l'arrêt, les pages n'appliquaient plus de filtre de partie et **mélangeaient
+  silencieusement deux parties** (39 achats affichés au lieu de 24). Les pages se calent
+  désormais sur la partie en cours, ou à défaut sur la plus récente en base, et affichent
+  clairement laquelle est explorée
+
+### Tests
+- `tests/unit/test_explore_run_scope.py` : 6 tests garantissant qu'une page ne mélange
+  jamais deux parties — 122 tests au total
+
+### Notes
+- **Lecture seule** : aucune écriture, aucune migration, aucune modification du moteur ni
+  des règles
+- Performances mesurées sur 2,4 millions de transactions : une page de tick s'affiche en
+  **15 ms**, aucun index à ajouter
+- Limité à une partie à la fois. Les entreprises créées dynamiquement étant supprimées au
+  Stop, une partie ancienne afficherait des identifiants nus à la place de certains noms
+
+## [1.9.0] — Thème « Registre » et code couleur du vocabulaire — 2026-08-03
+
+### Added
+- **Charte visuelle documentée** : `docs/design-system.md` — polices, surfaces, et surtout
+  le tableau **type de mot → couleur**, qui fait autorité
+- **Un code couleur par type de mot**, appliqué partout de la même façon : entreprise
+  (vert profond), fournisseur (bronze), produit (encre), catégorie (ardoise), montant
+  (serif), alerte (oxblood), tick (chasse fixe discrète), paramètre technique (pastille
+  monospace), exemple (pastille vert d'eau). Une classe CSS par type — `.w-company`,
+  `.w-amount`, `.w-alert`…
+- `<code>` reçoit automatiquement le traitement « paramètre technique », sans classe
+
+### Changed
+- **Thème « Registre »** en remplacement de « Vitamines » : serif pour les titres et
+  **tous les chiffres** (les montants deviennent comparables d'une ligne à l'autre),
+  sans-serif pour l'interface, chasse fixe pour le technique. Encres sourdes
+- Les polices passent par des variables (`--font-display`, `--font-ui`, `--font-mono`) :
+  aucune police téléchargée, Georgia assure le repli. Installer Source Serif 4 / Public
+  Sans / JetBrains Mono suffit à améliorer le rendu, sans modifier une ligne
+- Cartes statistiques sobres : fond blanc, bordure fine, la couleur porte le chiffre
+
+### Fixed
+- **Les changements de style pouvaient rester invisibles** : la feuille était servie sans
+  numéro de version ni `Cache-Control`, donc les navigateurs affichaient une copie
+  périmée. Elle est désormais versionnée (`style.css?v=1.9.0`) depuis `app/version.py`
+- `/health` et l'OpenAPI annonçaient encore la version `1.0.0` alors que le projet était
+  en 1.8.0 — même source unique, corrigée du même coup
+
+### Notes
+- Les noms d'entreprises et de produits **dans le journal** ne sont pas encore colorisés :
+  les messages sont du texte libre en base. Documenté comme limite dans
+  `docs/design-system.md`, à reprendre si le besoin se confirme
+
 ## [1.8.0] — Page Configuration compréhensible — 2026-08-03
 
 Les réglages étaient 25 boîtes à chiffres sans contexte : « Taux de restock : 0,3 » ne

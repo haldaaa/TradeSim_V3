@@ -55,8 +55,11 @@ async function pollLogs() {
       // Chip par type : événement (warning/error) vs transaction courante
       const isEvent = log.level === 'warning' || log.level === 'error';
       const chip = isEvent ? '<span class="log-chip chip-event">⚠ Événement</span>' : '';
+      // The tick number is the door to the exploration: one click opens
+      // everything that happened during that tick.
       el.innerHTML = `
-        <span class="log-tick">#${log.tick_number}</span>
+        <a class="log-tick" href="/ticks/${log.tick_number}"
+           title="Voir tout le tick ${log.tick_number}">#${log.tick_number}</a>
         ${chip}
         <span class="log-msg">${escapeHtml(log.message)}</span>
       `;

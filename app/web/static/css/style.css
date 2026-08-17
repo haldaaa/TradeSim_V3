@@ -1,55 +1,105 @@
 /* ============================================================
-   TradeSim — Design "Vitamines"
-   Clair, gai, arrondi. Tokens en :root, variante sombre
-   automatique via prefers-color-scheme (l'app n'a pas de toggle).
+   TradeSim — Thème "Registre"
+   Un serif pour les titres ET les chiffres (allure de livre de
+   comptes), une sans-serif pour l'interface, une chasse fixe pour
+   tout ce qui est technique. Encres sourdes.
+
+   Chaque TYPE DE MOT du vocabulaire de TradeSim a sa couleur, la
+   même partout : voir docs/design-system.md pour le tableau complet
+   et la règle d'usage.
    ============================================================ */
 
 :root {
-  /* Identité "Vitamines" volontairement claire — pas de bascule sombre auto
-     (choix assumé : le design est lumineux par nature). */
+  /* Thème volontairement clair — pas de bascule sombre automatique. */
   color-scheme: light;
 
-  --ground:   #FBFAF7;
-  --panel:    #FFFFFF;
-  --ink:      #292524;
-  --muted:    #78716C;
-  --faint:    #A8A29E;
-  --hairline: #E7E5E4;
-  --line-soft:#F1EFEC;
-  --shadow:   0 2px 14px rgba(41, 37, 36, .06);
-  --shadow-lg:0 8px 30px rgba(41, 37, 36, .10);
+  /* --- Polices ---------------------------------------------------
+     Aucune police n'est téléchargée : on s'appuie sur des piles
+     disponibles partout. Georgia est le serif de repli et tient très
+     bien le rôle. Installer Source Serif 4 / Public Sans / JetBrains
+     Mono améliore le rendu sans rien changer d'autre.              */
+  --font-display: "Source Serif 4", "Source Serif Pro", Georgia, "Times New Roman", serif;
+  --font-ui:      "Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono:    "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --font-numeric: var(--font-display);   /* les chiffres sont en serif */
 
-  /* Cartes statistiques — pastels */
-  --peach-bg: #FFE4D3; --peach-fg: #9A3412;
-  --mint-bg:  #D8F5E4; --mint-fg:  #0F5132;
-  --sky-bg:   #DCEFFE; --sky-fg:   #075985;
-  --lilac-bg: #EBE4FD; --lilac-fg: #5B21B6;
+  /* --- Surfaces et encres --------------------------------------- */
+  --ground:   #FCFBF8;
+  --panel:    #FFFFFF;
+  --ink:      #1C1A17;
+  --muted:    #6E675C;
+  --faint:    #A8A096;
+  --hairline: #EAE6DD;
+  --line-soft:#F2EFE7;
+  --shadow:   0 2px 12px rgba(28, 26, 23, .05);
+  --shadow-lg:0 8px 28px rgba(28, 26, 23, .09);
+
+  /* --- Couleurs par TYPE DE MOT ---------------------------------
+     Un type = une couleur, partout dans le site. Ne jamais réutiliser
+     une de ces couleurs pour de la décoration.                     */
+  --w-company:   #1D4E4A;   /* entreprise      — vert profond   */
+  --w-supplier:  #7A5A1E;   /* fournisseur     — bronze         */
+  --w-product:   #1C1A17;   /* produit         — encre, en gras */
+  --w-category:  #46566B;   /* catégorie       — ardoise        */
+  --w-amount:    #1C1A17;   /* montant         — encre, serif   */
+  --w-alert:     #8C2F1B;   /* alerte, faillite, événement      */
+  --w-tick:      #A8A096;   /* repère temporel — discret        */
+  --w-param-bg:  #F2EFE7;  --w-param-fg: #5A5348;  /* paramètre technique */
+  --w-ok-bg:     #EAF0E9;  --w-ok-fg:    #2C4A2E;  /* exemple, confirmation */
+
+  /* Cartes statistiques — sobres, la couleur porte le chiffre */
+  --peach-bg: #FFFFFF; --peach-fg: #7A5A1E;
+  --mint-bg:  #FFFFFF; --mint-fg:  #1D4E4A;
+  --sky-bg:   #FFFFFF; --sky-fg:   #46566B;
+  --lilac-bg: #FFFFFF; --lilac-fg: #5F4B7A;
 
   /* Statut simulation */
-  --run-bg:   #DCFCE7; --run-fg:   #14532D;
-  --idle-bg:  #F5F5F4; --idle-fg:  #78716C;
-  --pause-bg: #FEF3C7; --pause-fg: #92400E;
-  --stop-bg:  #FEE2E2; --stop-fg:  #991B1B;
+  --run-bg:   #EAF0E9; --run-fg:   #2C4A2E;
+  --idle-bg:  #F2EFE7; --idle-fg:  #6E675C;
+  --pause-bg: #F6EEDC; --pause-fg: #7A5A1E;
+  --stop-bg:  #F7E9E5; --stop-fg:  #8C2F1B;
 
   /* Journal — événement (alerte) */
-  --event-bg: #FEF2F2; --event-chip-bg: #FEE2E2; --event-chip-fg: #991B1B;
+  --event-bg: #FBF3F0; --event-chip-bg: #F7E4DE; --event-chip-fg: #8C2F1B;
 
-  --btn-primary-bg: #292524; --btn-primary-fg: #FFFFFF; --btn-primary-hov: #44403C;
-  --danger-fg: #B91C1C; --danger-hov: #FEF2F2;
+  --btn-primary-bg: #1C1A17; --btn-primary-fg: #FCFBF8; --btn-primary-hov: #3A342C;
+  --danger-fg: #8C2F1B; --danger-hov: #FBF3F0;
 
-  --focus: #3B82F6;
+  --focus: #1D4E4A;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-ui);
   background: var(--ground);
   color: var(--ink);
   font-size: 14px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
+
+/* ── Vocabulaire : une classe par type de mot ────────────────────
+   À poser sur n'importe quel texte, dans n'importe quelle page.    */
+.w-company  { color: var(--w-company);  font-weight: 600; }
+.w-supplier { color: var(--w-supplier); font-weight: 600; }
+.w-product  { color: var(--w-product);  font-weight: 600; }
+.w-category { color: var(--w-category); font-weight: 600; }
+.w-alert    { color: var(--w-alert);    font-weight: 600; }
+.w-amount, .w-number {
+  font-family: var(--font-numeric); font-weight: 700;
+  color: var(--w-amount); font-variant-numeric: tabular-nums;
+}
+.w-tick {
+  font-family: var(--font-mono); color: var(--w-tick);
+  font-size: .86em; font-variant-numeric: tabular-nums;
+}
+.w-param, code {
+  font-family: var(--font-mono); font-size: .86em;
+  background: var(--w-param-bg); color: var(--w-param-fg);
+  border-radius: 5px; padding: 1px 6px;
+}
+.w-ok { background: var(--w-ok-bg); color: var(--w-ok-fg); }
 
 /* ── Navigation ─────────────────────────────────────────────── */
 header {
@@ -63,13 +113,14 @@ header {
 nav { display: flex; align-items: center; height: 60px; gap: 28px;
   max-width: 1120px; margin: 0 auto; }
 .brand {
-  font-weight: 800; font-size: 18px; letter-spacing: -.02em;
+  font-family: var(--font-display);
+  font-weight: 700; font-size: 20px; letter-spacing: -.01em;
   color: var(--ink); text-decoration: none;
   display: inline-flex; align-items: center; gap: 9px;
 }
 .brand::before {
-  content: "●●"; font-size: 11px; letter-spacing: 2px;
-  background: linear-gradient(90deg, #FF8A4C, #38BDF8);
+  content: "●●"; font-size: 9px; letter-spacing: 2px;
+  background: linear-gradient(90deg, var(--w-supplier), var(--w-company));
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .nav-links { display: flex; gap: 6px; }
@@ -148,12 +199,14 @@ button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   gap: 14px;
 }
 .stat-card {
-  border-radius: 18px; padding: 18px 20px;
+  border-radius: 14px; padding: 18px 20px;
   display: flex; flex-direction: column; gap: 4px;
+  border: 1px solid var(--hairline);
   box-shadow: var(--shadow);
 }
 .stat-value {
-  font-size: 34px; font-weight: 800; letter-spacing: -.03em; line-height: 1;
+  font-family: var(--font-numeric);
+  font-size: 36px; font-weight: 700; letter-spacing: -.01em; line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 .stat-label { font-size: 12px; font-weight: 600; opacity: .78; }
@@ -174,7 +227,7 @@ button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 }
 .log-entry:hover { background: var(--line-soft); }
 .log-tick {
-  color: var(--faint); font-size: 11.5px; font-weight: 700;
+  font-family: var(--font-mono); color: var(--w-tick); font-size: 11.5px; font-weight: 600;
   font-variant-numeric: tabular-nums; min-width: 34px;
 }
 .log-msg { color: var(--ink); flex: 1; }
@@ -212,7 +265,7 @@ legend {
 .form-row input[type="text"] {
   width: 108px; padding: 7px 11px; background: var(--ground);
   border: 1.5px solid var(--hairline); border-radius: 9px; color: var(--ink);
-  text-align: right; font-size: 13px; font-variant-numeric: tabular-nums;
+  text-align: right; font-size: 14px; font-family: var(--font-numeric); font-weight: 700; font-variant-numeric: tabular-nums;
 }
 .form-row input:focus-visible,
 .events-table input:focus-visible {
@@ -248,7 +301,7 @@ input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--ink); cu
 .setting-inputs input[type="number"] {
   width: 96px; padding: 7px 11px; background: var(--ground);
   border: 1.5px solid var(--hairline); border-radius: 9px; color: var(--ink);
-  text-align: right; font-size: 13px; font-variant-numeric: tabular-nums;
+  text-align: right; font-size: 14px; font-family: var(--font-numeric); font-weight: 700; font-variant-numeric: tabular-nums;
 }
 .setting-inputs input:focus-visible {
   outline: none; border-color: var(--focus);
@@ -260,7 +313,7 @@ input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--ink); cu
 }
 .setting-example {
   margin: 6px 0 0; font-size: 12.5px; font-weight: 500;
-  color: var(--mint-fg); background: var(--mint-bg);
+  color: var(--w-ok-fg); background: var(--w-ok-bg);
   border-radius: 7px; padding: 4px 10px; display: inline-block;
 }
 
@@ -294,7 +347,257 @@ input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--ink); cu
 .events-table input[type="number"] {
   width: 84px; padding: 6px 10px; background: var(--ground);
   border: 1.5px solid var(--hairline); border-radius: 9px; color: var(--ink);
-  text-align: right; font-size: 13px; font-variant-numeric: tabular-nums;
+  text-align: right; font-size: 14px; font-family: var(--font-numeric); font-weight: 700; font-variant-numeric: tabular-nums;
+}
+
+/* ── Exploration : liste des ticks et détail d'un tick ──────── */
+.explore-page { display: flex; flex-direction: column; gap: 16px; }
+
+.explore-head { display: flex; align-items: flex-start; gap: 20px; flex-wrap: wrap; }
+.explore-head h2, .card > h2.tick-title { text-transform: none; }
+.explore-head > div { flex: 1; min-width: 280px; }
+.explore-head h2 {
+  font-family: var(--font-display); font-size: 20px; font-weight: 700;
+  color: var(--ink); text-transform: none; letter-spacing: -.01em; margin-bottom: 6px;
+}
+.run-badge { font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+.live-dot {
+  display: inline-flex; align-items: center; gap: 6px; font-weight: 600;
+  background: var(--run-bg); color: var(--run-fg); border-radius: 999px; padding: 2px 10px;
+}
+.live-dot::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+.goto { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.goto label { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.goto input {
+  width: 110px; padding: 7px 11px; background: var(--ground);
+  border: 1.5px solid var(--hairline); border-radius: 9px; color: var(--ink);
+  text-align: right; font-family: var(--font-numeric); font-weight: 700; font-size: 14px;
+}
+.goto input:focus-visible {
+  outline: none; border-color: var(--focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 20%, transparent);
+}
+
+/* En-tête du tick */
+.tick-nav { display: flex; align-items: center; justify-content: center; gap: 20px; }
+.tick-title {
+  font-family: var(--font-display); font-size: 24px; font-weight: 700;
+  color: var(--ink); letter-spacing: -.01em; margin: 0;
+}
+.nav-arrow {
+  font-family: var(--font-mono); font-size: 13px; font-weight: 600;
+  color: var(--ink); text-decoration: none;
+  border: 1.5px solid var(--hairline); border-radius: 999px; padding: 5px 14px;
+  transition: background .15s;
+}
+.nav-arrow:hover { background: var(--line-soft); }
+.nav-arrow.disabled { color: var(--faint); border-color: var(--line-soft); }
+.tick-header .note { text-align: center; margin-top: 8px; }
+.tick-header .note a, .explore-page .note a { color: var(--ink); font-weight: 600; }
+
+.tick-stats {
+  display: flex; flex-wrap: wrap; gap: 12px;
+  margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line-soft);
+}
+.ts { flex: 1; min-width: 110px; display: flex; flex-direction: column; gap: 2px; }
+/* Un montant long ("103 960,30 €") doit rétrécir plutôt que passer à la ligne. */
+.ts-val { font-size: clamp(18px, 2.1vw, 26px); line-height: 1.1; }
+.ts-lab { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+
+/* Tableaux d'exploration */
+.tick-table-wrap { overflow-x: auto; }
+.tick-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.tick-table th {
+  text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em;
+  color: var(--muted); font-weight: 700; padding: 8px 10px;
+  border-bottom: 1.5px solid var(--hairline); white-space: nowrap;
+}
+.tick-table td { padding: 8px 10px; border-bottom: 1px solid var(--line-soft); }
+.tick-table tr:last-child td { border-bottom: none; }
+.tick-table td.num {
+  text-align: right; font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.tick-table td.num.strong { font-weight: 700; }
+.tick-table td.muted-cell { color: var(--faint); }
+.tick-table tbody tr:hover { background: var(--line-soft); cursor: default; }
+.tick-table.inner { margin: 8px 0 4px; background: var(--ground); border-radius: 9px; }
+.tick-table.inner th { font-size: 10px; padding: 6px 10px; }
+.tick-table.inner td { padding: 6px 10px; }
+
+.tick-link {
+  font-family: var(--font-mono); font-weight: 600; color: var(--ink);
+  text-decoration: none; font-size: 13px;
+}
+.tick-link:hover { text-decoration: underline; }
+a.log-tick { text-decoration: none; }
+a.log-tick:hover { color: var(--ink); text-decoration: underline; }
+
+/* Ventes dépliables */
+.sale-group { border-bottom: 1px solid var(--line-soft); padding: 4px 0; }
+.sale-group:last-of-type { border-bottom: none; }
+.sale-group summary {
+  display: flex; align-items: baseline; gap: 12px; padding: 8px 4px;
+  cursor: pointer; font-size: 13.5px; list-style: none;
+}
+.sale-group summary::-webkit-details-marker { display: none; }
+.sale-group summary::before {
+  content: "▸"; color: var(--faint); font-size: 11px; transition: transform .15s;
+}
+.sale-group[open] summary::before { content: "▾"; }
+.sale-group summary:hover { background: var(--line-soft); border-radius: 8px; }
+.sg-units { margin-left: auto; }
+.sg-total { min-width: 100px; text-align: right; }
+
+.ev-row {
+  display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+  padding: 8px 0; border-bottom: 1px solid var(--line-soft); font-size: 13.5px;
+}
+.ev-row:last-child { border-bottom: none; }
+.journal.static { max-height: none; overflow: visible; }
+
+@media (max-width: 620px) {
+  .tick-nav { gap: 10px; }
+  .tick-title { font-size: 19px; }
+  .goto { width: 100%; }
+}
+
+/* ── Style « Registre dense » ───────────────────────────────────
+   Choisi le 2026-08-06. Ne s'applique QU'aux pages d'exploration, et ne touche
+   à aucun contenu : uniquement des marges et des tailles. Supprimer ce bloc
+   rend aux fiches l'espacement du reste du site, sans rien casser d'autre.
+
+   L'intention : un livre de comptes se lit dense. On veut voir le bilan ET le
+   début des mouvements sans faire défiler.                                  */
+.explore-page { gap: 12px; }
+.explore-page .card { padding: 15px 18px; border-radius: 14px; }
+.explore-page .card > h2 { margin-bottom: 9px; }
+.explore-page .note { margin-top: 7px; font-size: 12.5px; line-height: 1.45; }
+.explore-page .tick-table { font-size: 13px; }
+.explore-page .tick-table th { padding: 6px 9px; }
+.explore-page .tick-table td { padding: 5px 9px; }
+.explore-page .tick-stats { margin-top: 11px; padding-top: 11px; gap: 10px; }
+.explore-page .ts-val { font-size: clamp(17px, 1.9vw, 23px); }
+.explore-page .sale-group summary { padding: 5px 4px; }
+.explore-page .ev-row { padding: 6px 0; }
+.explore-page .entity-title { font-size: 21px; margin-top: 6px; }
+.explore-page .chip-list { gap: 6px; }
+.explore-page .stock-chip { padding: 4px 10px; font-size: 12.5px; }
+.explore-page .pager { margin-top: 10px; padding-top: 9px; }
+
+/* Intitulé d'un bloc, quand il faut dire à quoi se rapportent les chiffres */
+.block-label {
+  font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .08em; color: var(--muted); margin-top: 10px;
+}
+
+/* ── Courbes (SVG rendu par le serveur) ─────────────────────────
+   Aucune bibliothèque : les couleurs viennent des variables du thème, comme
+   partout ailleurs, et la courbe se redimensionne avec la carte.            */
+.chart-wrap { width: 100%; overflow-x: auto; }
+.chart { display: block; width: 100%; height: auto; min-width: 420px; }
+.chart-grid { stroke: var(--line-soft); stroke-width: 1; }
+.chart-zero { stroke: var(--hairline); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.chart-line { fill: none; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+/* Une mesure isolée : pas de segment possible, on la marque quand même */
+.chart-dot { stroke: none; }
+.chart-label {
+  font-family: var(--font-mono); font-size: 9.5px; fill: var(--faint);
+}
+.chart-legend {
+  display: flex; gap: 18px; flex-wrap: wrap;
+  margin-top: 6px; font-size: 12px; color: var(--muted);
+}
+.chart-key { display: inline-flex; align-items: center; gap: 7px; }
+.chart-key i { width: 14px; height: 2.5px; border-radius: 2px; flex-shrink: 0; }
+
+/* ── Fiches : transaction, entreprise, produit ──────────────────
+   Les noms deviennent des liens sans changer de couleur : le code
+   couleur par type de mot reste la seule information portée par la
+   teinte, le lien se signale au survol.                            */
+.explore-page a.w-company, .explore-page a.w-product, .explore-page a.w-supplier,
+.explore-page a.w-tick, .explore-page a.w-category, .stock-chip {
+  text-decoration: none;
+}
+.explore-page a.w-company:hover, .explore-page a.w-product:hover,
+.explore-page a.w-supplier:hover, .explore-page a.w-tick:hover,
+.explore-page a.w-category:hover {
+  text-decoration: underline;
+}
+.explore-page a:focus-visible, .stock-chip:focus-visible {
+  outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px;
+}
+.detail-link {
+  font-family: var(--font-mono); font-size: 11px; color: var(--faint);
+  text-decoration: none; white-space: nowrap;
+}
+.detail-link:hover { color: var(--ink); text-decoration: underline; }
+
+.entity-header { text-align: center; }
+.entity-title {
+  font-family: var(--font-display); font-size: 24px; font-weight: 700;
+  letter-spacing: -.01em; margin: 8px 0 0; display: flex;
+  align-items: baseline; justify-content: center; gap: 10px; flex-wrap: wrap;
+}
+.entity-header .note { text-align: center; }
+
+/* Nature d'une ligne ou d'un état, en un mot */
+.kind-chip {
+  display: inline-block; font-size: 10.5px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .04em;
+  border-radius: 999px; padding: 3px 10px; white-space: nowrap;
+}
+.kind-chip.buy  { background: var(--w-param-bg); color: var(--w-supplier); }
+.kind-chip.sell { background: var(--w-ok-bg);    color: var(--w-company); }
+.kind-chip.dead { background: var(--stop-bg);    color: var(--stop-fg); }
+.kind-chip.cat  { background: var(--line-soft);  color: var(--w-category); }
+
+/* Fiche en deux colonnes libellé / valeur */
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 8px 20px; font-size: 13.5px; }
+.kv dt { color: var(--muted); font-weight: 600; }
+.kv dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.kv dd.w-number, .kv .w-number { font-family: var(--font-numeric); }
+.mono { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+
+.total-row td { border-top: 1.5px solid var(--hairline); }
+.tick-table .total-row td { padding-top: 10px; }
+
+/* Stock détenu — une pastille par produit */
+.chip-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.stock-chip {
+  display: inline-flex; align-items: baseline; gap: 8px;
+  border: 1px solid var(--hairline); border-radius: 999px; padding: 5px 12px;
+  font-size: 13px; background: var(--panel); transition: background .15s;
+}
+.stock-chip:hover { background: var(--line-soft); }
+.stock-chip .w-number { font-family: var(--font-numeric); font-weight: 700; }
+
+.two-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.two-columns h3 {
+  font-size: 12px; text-transform: uppercase; letter-spacing: .08em;
+  color: var(--muted); font-weight: 700; margin-bottom: 8px;
+}
+
+/* Pagination des longues listes */
+.pager {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap; margin-top: 14px;
+  padding-top: 12px; border-top: 1px solid var(--line-soft); font-size: 13px;
+}
+.pager a {
+  color: var(--ink); font-weight: 600; text-decoration: none;
+  border: 1.5px solid var(--hairline); border-radius: 999px; padding: 5px 14px;
+}
+.pager a:hover { background: var(--line-soft); }
+.pager .disabled {
+  color: var(--faint); border: 1.5px solid var(--line-soft);
+  border-radius: 999px; padding: 5px 14px;
+}
+
+@media (max-width: 700px) {
+  .two-columns { grid-template-columns: 1fr; gap: 20px; }
+  .pager { justify-content: center; }
 }
 
 /* ── Page métriques (Grafana intégré) ───────────────────────── */

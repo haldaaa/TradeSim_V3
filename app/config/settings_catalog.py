@@ -129,18 +129,23 @@ CATALOG: tuple[SettingGroup, ...] = (
 
     SettingGroup(
         title="Fournisseurs",
-        note="Les fournisseurs ne meurent jamais et se rechargent automatiquement.",
+        note="Les fournisseurs ne meurent jamais, mais leur production est limitée : "
+             "c'est ce qui rend la marchandise rare.",
         docs=(
             SettingDoc(
-                label="Rechargement par tick",
-                unit="0 à 1",
-                fields=(SettingField("supplier_restock_rate", min=0, max=1, step=0.05),),
-                description="Part du stock MAXIMUM réapprovisionnée à chaque tick, "
-                            "sur chaque produit de la catégorie du fournisseur.",
+                label="Production par tick",
+                unit="unités",
+                fields=(SettingField("supplier_production_per_tick", min=0, max=500, step=1),),
+                description="Nombre d'unités qu'un fournisseur fabrique à chaque tick, "
+                            "pour CHAQUE produit de sa catégorie. C'est une quantité fixe, "
+                            "pas un pourcentage : au-delà, les rayons se vident et restent "
+                            "vides. La demande mesurée est d'environ 3 unités par produit "
+                            "et par tick sur l'ensemble du marché.",
                 example=lambda s: (
-                    f"{s.supplier_restock_rate:.2f} × {s.supplier_stock_max} (stock max) = "
-                    f"+{s.supplier_restock_rate * s.supplier_stock_max:.0f} unités par produit "
-                    f"et par tick"
+                    f"{s.supplier_production_per_tick} unités par produit et par tick, "
+                    f"soit un plein de {s.supplier_stock_max} unités atteint en "
+                    f"{-(-s.supplier_stock_max // max(1, s.supplier_production_per_tick))} ticks "
+                    f"si personne n'achète"
                 ),
             ),
         ),

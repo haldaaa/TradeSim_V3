@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}TradeSim — Explorer{% endblock %}
+
+{% block content %}
+<div class="explore-page">
+
+  <section class="card">
+    <div class="explore-head">
+      <div>
+        <h2>Explorer la partie</h2>
+        <p class="note">
+          Chaque tick est consultable : les achats, les ventes, les événements, les
+          prélèvements et le journal de ce moment précis. Rien n'est effacé — même le
+          tout premier tick reste accessible.
+        </p>
+        {% if run_id %}
+        <p class="run-badge">
+          Partie <span class="w-number">{{ run_id }}</span>
+          {% if is_live %}<span class="live-dot">en cours</span>
+          {% else %}<span class="muted">— terminée, consultable en archive</span>{% endif %}
+        </p>
+        {% endif %}
+      </div>
+      {% if current_tick %}
+      <form class="goto" onsubmit="gotoTick(event)">
+        <label for="tick-input">Aller au tick</label>
+        <input type="number" id="tick-input" min="1" max="{{ current_tick }}"
+               placeholder="{{ current_tick }}">
+        <button type="submit">Ouvrir</button>
+      </form>
+      {% endif %}
+    </div>
+  </section>
+
+  {% if not ticks %}
+  <section class="card">
+    <p class="note">
+      Aucune partie en cours. Lancez la simulation depuis le
+      <a href="/">Dashboard</a> — les ticks apparaîtront ici au fur et à mesure.
+    </p>
+  </section>
+  {% else %}
+  <section class="card">
+    <h2>Les {{ ticks|length }} derniers ticks</h2>
+    <div class="tick-table-wrap">
+      <table class="tick-table">
+        <thead>
+          <tr>
+            <th>Tick</th><th>Achats</th><th>Ventes</th><th>Événements</th>
+            <th>Entreprises</th><th>Fournisseurs</th><th>Durée</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in ticks %}
+          <tr onclick="location.href='/ticks/{{ t.tick_number }}'">
+            <td><a class="tick-link" href="/ticks/{{ t.tick_number }}">#{{ t.tick_number }}</a></td>
+            <td class="num">{{ t.b2b_transactions }}</td>
+            <td class="num">{{ t.b2c_transactions }}</td>
+            <td class="num">{% if t.events_triggered %}<span class="w-alert">{{ t.events_triggered }}</span>{% else %}—{% endif %}</td>
+            <td class="num">{{ t.active_companies }}</td>
+            <td class="num">{{ t.active_suppliers }}</td>
+            <td class="num muted-cell">{{ ((t.ended_at - t.started_at).total_seconds() * 1000)|round|int }} ms</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function gotoTick(e) {
+    e.preventDefault();
+    const n = document.getElementById('tick-input').value;
+    if (n) location.href = '/ticks/' + n;
+  }
+</script>
+{% endblock %}

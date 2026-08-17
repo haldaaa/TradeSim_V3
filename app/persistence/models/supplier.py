@@ -12,6 +12,7 @@ class SupplierModel(SQLModel, table=True):
     name: str = Field(index=True)
     category_id: int = Field(foreign_key="product_categories.id", index=True)
     stock_max: int = Field(default=500)
+    production_per_tick: int = Field(default=5)
     is_active: bool = Field(default=True)
     is_seed: bool = Field(default=True)   # False for dynamically spawned suppliers
 
@@ -23,6 +24,7 @@ class SupplierModel(SQLModel, table=True):
             stock=stock or {},
             stock_max=self.stock_max,
             is_active=self.is_active,
+            production_per_tick=self.production_per_tick,
         )
 
     @staticmethod
@@ -33,6 +35,7 @@ class SupplierModel(SQLModel, table=True):
             category_id=entity.category_id,
             stock_max=entity.stock_max,
             is_active=entity.is_active,
+            production_per_tick=entity.production_per_tick,
         )
 
 

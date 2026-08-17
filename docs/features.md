@@ -1,14 +1,17 @@
 # Fonctionnalités de TradeSim — inventaire et conformité
 
-> État au **2026-07-10** (version 1.0.2). Vérifié en conditions réelles le 2026-07-09
-> (cycle complet seed → start → ticks → pause/resume → stop, 51/51 tests).
+> État au **2026-08-11** (version 1.13.0), 152 tests.
 > Référence : `docs/product-spec.md` et `docs/simulation-rules.md` (cahier des charges).
 
 ## Fonctionnalités implémentées
 
 ### Moteur de simulation
 - Boucle de ticks asyncio, durée paramétrable (défaut 3 s), cycle en 8 étapes stable
-- Ravitaillement automatique des fournisseurs à chaque tick (% du stock max, paramétrable)
+- Production limitée des fournisseurs (depuis 1.13.0) : un nombre **fixe** d'unités par
+  produit et par tick, stocké par fournisseur et modifiable par de futurs événements.
+  Remplace le rechargement en pourcentage du stock maximum, qui rendait toute pénurie
+  impossible. **Valeur non calibrée** : son effet reste invisible tant que le marché
+  s'éteint en 60 ticks (défaut n°7 du TODO)
 - Achats B2B probabilistes des entreprises (probabilité, quantités et nombre de produits bornés)
 - Consommation B2C du marché client abstrait (taux aléatoire borné par tick)
 - Faillites : entreprise désactivée sous le seuil de budget
@@ -63,7 +66,10 @@
 - Documentation interactive `/docs` (OpenAPI)
 
 ### Interface web
-- Identité visuelle « Vitamines » (depuis 1.1.0) : claire, moderne, cartes pastel et arrondies
+- Identité visuelle « Registre » (depuis 1.9.0) : serif pour les titres et **tous les
+  chiffres**, sans-serif pour l'interface, chasse fixe pour le technique, encres sourdes.
+  Un **code couleur par type de mot** (entreprise, fournisseur, produit, montant, alerte,
+  paramètre…) appliqué partout — voir `docs/design-system.md`
 - Dashboard : bandeau statut (badge à pastille) + tick + contrôles, 4 cartes statistiques
   pastel, journal métier en français (polling 3 s) avec chip « ⚠ Événement » sur les alertes
 - Page configuration (refondue en 1.8.0) : tous les paramètres modifiables à chaud, chacun
@@ -75,6 +81,36 @@
   valeurs par défaut et fichiers source
 - Page métriques (`/observability`, depuis 1.5.0) : dashboard Grafana intégré dans le site
   (iframe en mode kiosque, thème clair), avec lien vers Grafana en plein écran
+- **Exploration** (`/explore` et `/ticks/{n}`, depuis 1.10.0) : consulter n'importe quel
+  tick de la partie — achats détaillés, ventes regroupées par produit et dépliables,
+  événements, prélèvements, journal, navigation tick à tick. Lecture seule, aucune donnée
+  supplémentaire n'est enregistrée : tout existait déjà en base. Les pages se calent
+  toujours sur une seule partie pour ne jamais mélanger deux jeux
+- **Fiches d'entité** (depuis 1.11.0) — tout est cliquable et se renvoie l'un à l'autre :
+  - `/companies/{id}` : trésorerie, marge, taux d'imposition, **bilan de la partie**
+    (achats − ventes − charges = résultat), stock produit par produit, relevé des
+    mouvements paginé, charges prélevées
+  - `/products/{id}` : prix de base, prix constatés du plus bas au plus haut de chaque
+    côté du marché, **qui a acheté et qui a vendu**, événements subis, transactions paginées
+  - `/transactions/{id}` : la décomposition du prix — prix de base contre prix payé sur un
+    achat, marge de l'entreprise sur une vente — et les événements en vigueur à ce tick
+  - Le tableau des transactions, la pagination, le fil d'Ariane et les courbes sont des
+    macros partagées (`_macros.html`) : une colonne se change à un seul endroit
+  - Montants au format français (`103 960,30 €`) via les filtres `money` et `qty`
+  - Limite connue : seule la partie la plus récente est explorable, et il n'existe pas
+    encore d'annuaire — on accède aux fiches en cliquant depuis un tick
+- **Courbes** (depuis 1.12.0) : prix d'achat et de vente sur la fiche produit, résultat
+  cumulé sur la fiche entreprise. SVG écrit par le serveur — aucune bibliothèque, aucun
+  script, couleurs prises dans les variables du thème. Regroupement en 60 points au plus,
+  effectué par la base ; une mesure isolée est dessinée en pastille pour qu'aucune donnée
+  ne disparaisse. La trésorerie n'est pas traçable telle quelle : seule sa valeur
+  courante est stockée
+- **Style « Registre dense »** (depuis 1.12.0) : les pages d'exploration sont resserrées
+  pour qu'on voie le bilan et le début des mouvements sans faire défiler. Bloc CSS isolé,
+  supprimable sans toucher au contenu
+- `app/web/presenters.py` (depuis 1.12.0) : toute la mise en forme et les calculs
+  d'affichage y vivent, hors des routes — le projet interdit la logique métier dans
+  les routes FastAPI
 - Thème clair unique (choix assumé), focus clavier visible, animations réduites respectées
 
 ### Logs et observabilité
@@ -97,7 +133,7 @@
 
 ### Packaging
 - Dockerfile + docker-compose (app + PostgreSQL 16) : lancement en une commande
-- Tests : 51 tests unitaires et API
+- Tests : 152 tests unitaires et API
 
 ## Conformité au cahier des charges
 

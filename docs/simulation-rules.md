@@ -74,7 +74,7 @@ Le système doit rester paramétrable sans devenir complexe.
 | `initial_supplier_count` | `5` | Nombre de fournisseurs à l'initialisation |
 | `supplier_initial_stock_min` | `50` | Stock initial minimum |
 | `supplier_initial_stock_max` | `200` | Stock initial maximum |
-| `supplier_restock_rate` | `0.3` | Pourcentage du stock max ajouté à chaque tick, sur chaque produit |
+| `supplier_production_per_tick` | `5` | Unités produites par tick, pour chaque produit de la catégorie du fournisseur. Quantité fixe : au-delà, les rayons se vident et restent vides |
 | `supplier_stock_max` | `500` | Capacité maximale de stockage |
 
 ### Entreprises

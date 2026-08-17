@@ -9,6 +9,11 @@ class Supplier:
     stock: dict[int, int] = field(default_factory=dict)  # product_id -> quantity
     stock_max: int = 500
     is_active: bool = True
+    # Units produced per product per tick. Absolute, not a share of stock_max:
+    # a percentage always refills a supplier no matter how much was taken, which
+    # is what made scarcity impossible. Stored per supplier so one factory can be
+    # hit by an event without touching the others.
+    production_per_tick: int = 5
 
     def get_stock(self, product_id: int) -> int:
         return self.stock.get(product_id, 0)

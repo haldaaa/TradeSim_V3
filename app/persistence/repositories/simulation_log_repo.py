@@ -37,6 +37,13 @@ class SimulationLogRepository:
             stmt.order_by(SimulationLogModel.created_at.desc()).limit(limit)
         ).all()
 
+    def get_by_tick(self, tick_number: int, run_id: Optional[int] = None) -> list[SimulationLogModel]:
+        """Journal lines written during this tick, oldest first (reading order)."""
+        stmt = select(SimulationLogModel).where(SimulationLogModel.tick_number == tick_number)
+        if run_id is not None:
+            stmt = stmt.where(SimulationLogModel.run_id == run_id)
+        return list(self.session.exec(stmt.order_by(SimulationLogModel.id)).all())
+
     def delete_all(self) -> None:
         """Used on full DB wipe (not called in normal flow since Stop preserves history)."""
         rows = self.session.exec(select(SimulationLogModel)).all()

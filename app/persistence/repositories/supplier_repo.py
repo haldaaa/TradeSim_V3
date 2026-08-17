@@ -79,5 +79,13 @@ class SupplierRepository:
             self.session.add(row)
             self.session.commit()
 
+    def name_map(self) -> dict[int, str]:
+        """
+        {id: name} for every supplier — used to resolve names on the exploration
+        pages without loading each supplier's stock.
+        """
+        rows = self.session.exec(select(SupplierModel.id, SupplierModel.name)).all()
+        return {row[0]: row[1] for row in rows}
+
     def count(self) -> int:
         return len(self.session.exec(select(SupplierModel)).all())

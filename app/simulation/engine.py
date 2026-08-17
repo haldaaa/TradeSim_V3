@@ -48,8 +48,8 @@ def run_tick(session: Session) -> Tick:
     # Events triggered in step 4 take effect on the NEXT tick.
     active_events = event_repo.get_active(run_id=run_id)
 
-    # --- Step 1: Restock all suppliers ---
-    restock_suppliers(session)
+    # --- Step 1: Suppliers produce (limited capacity) ---
+    restock_suppliers(session, active_events)
 
     # --- Step 2: Company purchases (B2B) ---
     b2b_count = process_company_purchases(session, tick_number, active_events, run_id=run_id)

@@ -44,6 +44,53 @@ class EventRepository:
         ).all()
         return [r.to_domain() for r in rows]
 
+    def get_by_start_tick(self, tick_number: int, run_id: Optional[int] = None) -> list[Event]:
+        """Events triggered on this precise tick."""
+        stmt = select(EventModel).where(EventModel.start_tick == tick_number)
+        if run_id is not None:
+            stmt = stmt.where(EventModel.run_id == run_id)
+        return [r.to_domain() for r in self.session.exec(stmt).all()]
+
+    def get_active_at_tick(self, tick_number: int, run_id: Optional[int] = None) -> list[Event]:
+        """Events that were in force during this tick — started before, not yet expired."""
+        stmt = (
+            select(EventModel)
+            .where(EventModel.start_tick <= tick_number)
+            .where(EventModel.end_tick >= tick_number)
+        )
+        if run_id is not None:
+            stmt = stmt.where(EventModel.run_id == run_id)
+        return [r.to_domain() for r in self.session.exec(stmt).all()]
+
+    def get_by_target(
+        self,
+        target_id: int,
+        event_types: list,
+        run_id: Optional[int] = None,
+        limit: int = 50,
+    ) -> list[Event]:
+        """
+        Events that hit one target, most recent first.
+
+        The caller passes the types to look at, because what a target_id means
+        depends on the type: a product id for product events, a category id for
+        category ones. That mapping lives in `app/events/definitions.py` — the
+        single source of truth — and this layer stays unaware of it.
+        """
+        if not event_types:
+            return []
+        stmt = (
+            select(EventModel)
+            .where(EventModel.target_id == target_id)
+            .where(EventModel.type.in_(event_types))  # noqa: E501
+        )
+        if run_id is not None:
+            stmt = stmt.where(EventModel.run_id == run_id)
+        rows = self.session.exec(
+            stmt.order_by(EventModel.start_tick.desc()).limit(limit)
+        ).all()
+        return [r.to_domain() for r in rows]
+
     def deactivate_expired(self, current_tick: int, run_id: Optional[int] = None) -> int:
         """Mark events as inactive when their end_tick is reached. Returns count."""
         stmt = (

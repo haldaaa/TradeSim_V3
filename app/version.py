@@ -8,4 +8,4 @@ change is never hidden behind a stale copy in someone's browser.
 Bump it together with the CHANGELOG entry.
 """
 
-APP_VERSION = "1.8.0"
+APP_VERSION = "1.13.0"

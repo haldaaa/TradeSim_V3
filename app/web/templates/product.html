@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}TradeSim — {{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="explore-page">
+
+  <section class="card entity-header">
+    {% if category %}<span class="kind-chip cat">{{ category.name }}</span>{% endif %}
+    <h2 class="entity-title"><span class="w-product">{{ product.name }}</span></h2>
+    {{ m.run_line(run_id, is_live, '/explore', "Retour à l'exploration") }}
+
+    <div class="tick-stats">
+      <div class="ts"><span class="ts-val w-number">{{ product.base_price|money }}</span><span class="ts-lab">prix de base</span></div>
+      <div class="ts"><span class="ts-val w-number">{{ summary.purchases.units|qty }}</span><span class="ts-lab">unités achetées</span></div>
+      <div class="ts"><span class="ts-val w-number">{{ summary.sales.units|qty }}</span><span class="ts-lab">unités vendues</span></div>
+      <div class="ts"><span class="ts-val w-number">{{ summary.sales.amount|money }}</span><span class="ts-lab">chiffre d'affaires</span></div>
+    </div>
+  </section>
+
+  {# ── Les prix constatés, achat contre vente ── #}
+  <section class="card">
+    <h2>Prix constatés dans la partie</h2>
+    <div class="tick-table-wrap">
+      <table class="tick-table">
+        <thead>
+          <tr><th>Côté</th><th>Opérations</th><th>Unités</th><th>Prix le plus bas</th><th>Prix le plus haut</th><th>Montant total</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Achat aux fournisseurs</td>
+            <td class="num">{{ summary.purchases.count|qty }}</td>
+            <td class="num">{{ summary.purchases.units|qty }}</td>
+            <td class="num">{% if summary.purchases.price_min is not none %}{{ summary.purchases.price_min|money }}{% else %}—{% endif %}</td>
+            <td class="num">{% if summary.purchases.price_max is not none %}{{ summary.purchases.price_max|money }}{% else %}—{% endif %}</td>
+            <td class="num strong">{{ summary.purchases.amount|money }}</td>
+          </tr>
+          <tr>
+            <td>Vente au marché client</td>
+            <td class="num">{{ summary.sales.count|qty }}</td>
+            <td class="num">{{ summary.sales.units|qty }}</td>
+            <td class="num">{% if summary.sales.price_min is not none %}{{ summary.sales.price_min|money }}{% else %}—{% endif %}</td>
+            <td class="num">{% if summary.sales.price_max is not none %}{{ summary.sales.price_max|money }}{% else %}—{% endif %}</td>
+            <td class="num strong">{{ summary.sales.amount|money }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">
+      L'écart entre le prix le plus bas et le plus haut à l'achat mesure ce que les
+      événements d'inflation ont fait subir à ce produit. Côté vente, il mesure
+      l'écart des marges entre entreprises.
+    </p>
+  </section>
+
+  {# ── Courbe des prix ── #}
+  {{ m.chart_block(
+       price_chart,
+       "Évolution du prix",
+       "Prix moyen par groupe de ticks. Un pic à l'achat est un événement d'inflation ;
+        l'écart permanent entre les deux courbes, c'est la marge des entreprises.
+        Une courbe qui s'interrompt signale des ticks sans aucun échange.") }}
+
+  {# ── Qui a acheté, qui a vendu ── #}
+  <section class="card">
+    <h2>Qui a manipulé ce produit</h2>
+    <div class="two-columns">
+      <div>
+        <h3>Acheteurs</h3>
+        {% if not rankings.buyers %}
+        <p class="note">Personne n'a acheté ce produit dans cette partie.</p>
+        {% else %}
+        <table class="tick-table">
+          <thead><tr><th>Entreprise</th><th>Unités</th><th>Dépensé</th></tr></thead>
+          <tbody>
+            {% for b in rankings.buyers %}
+            <tr>
+              <td><a class="w-company" href="/companies/{{ b.company_id }}">{{ b.company }}</a></td>
+              <td class="num">{{ b.units|qty }}</td>
+              <td class="num">{{ b.amount|money }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% endif %}
+      </div>
+      <div>
+        <h3>Vendeurs</h3>
+        {% if not rankings.sellers %}
+        <p class="note">Personne n'a revendu ce produit dans cette partie.</p>
+        {% else %}
+        <table class="tick-table">
+          <thead><tr><th>Entreprise</th><th>Unités</th><th>Encaissé</th></tr></thead>
+          <tbody>
+            {% for s in rankings.sellers %}
+            <tr>
+              <td><a class="w-company" href="/companies/{{ s.company_id }}">{{ s.company }}</a></td>
+              <td class="num">{{ s.units|qty }}</td>
+              <td class="num">{{ s.amount|money }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% endif %}
+      </div>
+    </div>
+    <p class="note">Les 20 premiers de chaque côté, classés par volume.</p>
+  </section>
+
+  {# ── Événements subis ── #}
+  <section class="card">
+    <h2>Événements subis — {{ events|length }}</h2>
+    {% if not events %}
+    <p class="note">Ce produit n'a jamais été touché par un événement dans cette partie.</p>
+    {% else %}
+    <p class="note">
+      Directement, ou à travers sa catégorie{% if category %} « {{ category.name }} »{% endif %}.
+    </p>
+    {% for e in events %}{{ m.event_row(e, event_labels) }}{% endfor %}
+    {% endif %}
+  </section>
+
+  {# ── Dernières transactions ── #}
+  <section class="card">
+    <h2>Transactions</h2>
+    {% if not transactions %}
+    <p class="note">Aucune transaction sur ce produit dans cette partie.</p>
+    {% else %}
+    {{ m.transactions_table(transactions, show_product=False) }}
+    {{ m.pager(pager, '/products/' ~ product.id) }}
+    {% endif %}
+  </section>
+
+</div>
+{% endblock %}

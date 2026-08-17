@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}TradeSim — {{ title }}{% endblock %}
+
+{% block content %}
+<div class="explore-page">
+  <section class="card">
+    <h2>{{ title }}</h2>
+    <p class="note">{{ message }}</p>
+    {% if run_id %}
+    <p class="note">
+      Partie consultée : <span class="w-number">{{ run_id }}</span>.
+      Un même numéro peut exister dans une autre partie — les pages ne montrent
+      jamais deux parties mélangées.
+    </p>
+    {% endif %}
+    <p><a href="/explore">← Retour à l'exploration</a></p>
+  </section>
+</div>
+{% endblock %}

@@ -77,25 +77,33 @@ cp .env.example .env
 - Tout réglage exposé à l'utilisateur est décrit dans `app/config/settings_catalog.py`
   (libellé, unité, explication, exemple calculé). Un nombre nu sans traduction en français
   n'est pas acceptable dans l'interface.
+- L'apparence suit la charte `docs/design-system.md` (thème « Registre ») : polices et
+  couleurs passent par les variables CSS de `:root`, jamais en dur. Chaque type de mot du
+  vocabulaire métier a sa couleur — ces couleurs ne servent jamais à décorer.
+- `APP_VERSION` (`app/version.py`) est incrémenté avec chaque entrée du CHANGELOG : il
+  versionne aussi l'URL de la feuille de style, sans quoi un changement visuel reste
+  invisible derrière le cache du navigateur.
 
 ## Mode formation (obligatoire)
 
 L'objectif du porteur du projet est d'APPRENDRE, pas seulement d'obtenir du code.
-À chaque tâche, Claude applique ces 4 règles :
+
+> **Version allégée depuis le 2026-08-06.** Le protocole d'origine comptait deux
+> règles de plus : des trous `TODO(formation)` à combler soi-même, et un verrou
+> interdisant de clore une tâche avant que l'utilisateur ait décrit chaque nouveau
+> fichier. Elles ont été retirées d'un commun accord : trop coûteuses en temps pour
+> le rythme actuel du projet. Ce fichier décrit ce qu'on applique vraiment — s'il
+> décrit autre chose, il ment, et c'est pire que pas de règle du tout.
+
+À chaque tâche, Claude applique ces 2 règles :
 
 1. **Avant de coder** : présenter le plan avec 2-3 questions de compréhension.
    Ne pas coder tant que l'utilisateur n'a pas répondu.
-2. **Pendant** : Claude fait la plomberie répétitive, mais laisse volontairement
-   2-3 trous marqués `TODO(formation)` dans les parties formatrices, avec indices.
-   C'est l'utilisateur qui les comble. La tâche n'est pas terminée tant que son
-   code ne fonctionne pas.
-3. **Après** : mini-quiz de 3 questions sur ce qui vient d'être fait.
+2. **Après** : mini-quiz de 3 questions sur ce qui vient d'être fait.
    Toute question séchée → noter le sujet dans `docs/notes.md` et le retravailler
-   à la session suivante.
-4. **Verrou final** : ne pas cocher le TODO tant que l'utilisateur n'a pas expliqué
-   en 2 phrases à quoi sert chaque nouveau fichier.
+   à la session suivante. Une réponse partiellement fausse est corrigée
+   explicitement — y compris quand c'est Claude qui s'était trompé.
 
-Budget cible : ~30-40 min de participation active de l'utilisateur par tâche.
 Les commandes à but pédagogique (git, docker...) sont exécutées par l'utilisateur
 lui-même, guidé pas à pas — pas par Claude.
 
